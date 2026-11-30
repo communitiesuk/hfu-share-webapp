@@ -60,6 +60,11 @@ from webapp.utils import (
 
 logger = logging.getLogger(__name__)
 
+ACCESS_REQUESTS_TABLE_ID_PREFIX = "access-requests-table"
+PENDING_ACCESS_REQUESTS_TABLE_ID = f"pending-{ACCESS_REQUESTS_TABLE_ID_PREFIX}"
+REJECTED_ACCESS_REQUESTS_TABLE_ID = f"rejected-{ACCESS_REQUESTS_TABLE_ID_PREFIX}"
+APPROVED_ACCESS_REQUESTS_TABLE_ID = f"approved-{ACCESS_REQUESTS_TABLE_ID_PREFIX}"
+
 
 @login_not_required
 def favicon_redirect(request: HttpRequest):
@@ -140,8 +145,8 @@ class ExampleTableFilter(FilterSet):
 
 
 class PendingAccessRequestsTable(tables.Table):
-    table_heading_id = "pending-access-requests-table"
-    table_aria_labelledby = "pending-access-requests-table"
+    table_heading_id = PENDING_ACCESS_REQUESTS_TABLE_ID
+    table_aria_labelledby = PENDING_ACCESS_REQUESTS_TABLE_ID
 
     group_info = Column(
         verbose_name="Request",
@@ -167,8 +172,8 @@ class PendingAccessRequestsTable(tables.Table):
 
 
 class RejectedAccessRequestsTable(tables.Table):
-    table_heading_id = "rejected-access-requests-table"
-    table_aria_labelledby = "rejected-access-requests-table"
+    table_heading_id = REJECTED_ACCESS_REQUESTS_TABLE_ID
+    table_aria_labelledby = REJECTED_ACCESS_REQUESTS_TABLE_ID
 
     group_info = Column(
         verbose_name="Request",
@@ -216,8 +221,8 @@ class RejectedAccessRequestsTable(tables.Table):
 
 
 class ApprovedAccessRequestsTable(tables.Table):
-    table_heading_id = "approved-access-requests-table"
-    table_aria_labelledby = "approved-access-requests-table"
+    table_heading_id = APPROVED_ACCESS_REQUESTS_TABLE_ID
+    table_aria_labelledby = APPROVED_ACCESS_REQUESTS_TABLE_ID
 
     group_info = Column(
         verbose_name="Request",
