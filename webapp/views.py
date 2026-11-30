@@ -140,6 +140,9 @@ class ExampleTableFilter(FilterSet):
 
 
 class PendingAccessRequestsTable(tables.Table):
+    table_heading_id = "pending-access-requests-table"
+    table_aria_labelledby = "pending-access-requests-table"
+
     group_info = Column(
         verbose_name="Request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
@@ -164,6 +167,9 @@ class PendingAccessRequestsTable(tables.Table):
 
 
 class RejectedAccessRequestsTable(tables.Table):
+    table_heading_id = "rejected-access-requests-table"
+    table_aria_labelledby = "rejected-access-requests-table"
+
     group_info = Column(
         verbose_name="Request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
@@ -210,6 +216,9 @@ class RejectedAccessRequestsTable(tables.Table):
 
 
 class ApprovedAccessRequestsTable(tables.Table):
+    table_heading_id = "approved-access-requests-table"
+    table_aria_labelledby = "approved-access-requests-table"
+
     group_info = Column(
         verbose_name="Request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,

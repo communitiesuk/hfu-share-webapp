@@ -7,7 +7,10 @@
     {% if table.empty_text and not table.data %}
         <p class="govuk-body govuk-!-margin-top-2">{{ table.empty_text }}</p>
     {% else %}
-        <div class="ui container table-container moj-scrollable-pane">
+        <div class="ui container table-container moj-scrollable-pane"
+             role="region"
+             tabindex="0"
+             {% if table.table_aria_labelledby %}aria-labelledby="{{ table.table_aria_labelledby }}"{% else %}aria-label="{{ table.table_aria_label|default:'Table' }}"{% endif %}>
             {% block table %}
                 <table {% render_attrs table.attrs class="govuk-table" %}>
                     {% block table.thead %}

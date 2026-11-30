@@ -95,6 +95,17 @@ from webapp.widgets import CheckboxSelectMultipleWithTags, DatePicker, StackedRa
 logger = logging.getLogger(__name__)
 
 
+DEDUP_ORIGINAL_RECORDS_TITLE_ID = "dedup-original-records-title"
+DEDUP_PRINCIPAL_RECORD_TITLE_ID = "dedup-principal-record-title"
+
+
+def _with_attributes_for_aria_labelledby(table, table_heading_id):
+    """Point a table's scrollable-pane region at a visible heading by id."""
+    table.table_heading_id = table_heading_id
+    table.table_aria_labelledby = table_heading_id
+    return table
+
+
 def get_non_principal_records(records):
     return [record for record in records if not record.is_principal]
 
@@ -1693,10 +1704,16 @@ class SelectAndReviewRecordsSponsorCheckAndCompleteStepView(
 
     def get_tables(self):
         return [
-            ManualSelectCorrectDetailsSponsorsTable(
-                MvVolunteer.objects.filter(pk__in=self.selected_sponsor_ids)
+            _with_attributes_for_aria_labelledby(
+                ManualSelectCorrectDetailsSponsorsTable(
+                    MvVolunteer.objects.filter(pk__in=self.selected_sponsor_ids)
+                ),
+                DEDUP_ORIGINAL_RECORDS_TITLE_ID,
             ),
-            ManualSelectCorrectDetailsSponsorsTable([self.principal_sponsor]),
+            _with_attributes_for_aria_labelledby(
+                ManualSelectCorrectDetailsSponsorsTable([self.principal_sponsor]),
+                DEDUP_PRINCIPAL_RECORD_TITLE_ID,
+            ),
         ]
 
 
@@ -1752,10 +1769,16 @@ class SelectAndReviewRecordsGuestCheckAndCompleteStepView(
 
     def get_tables(self):
         return [
-            ManualSelectCorrectDetailsGuestsTable(
-                MvPerson.objects.filter(pk__in=self.selected_guest_ids)
+            _with_attributes_for_aria_labelledby(
+                ManualSelectCorrectDetailsGuestsTable(
+                    MvPerson.objects.filter(pk__in=self.selected_guest_ids)
+                ),
+                DEDUP_ORIGINAL_RECORDS_TITLE_ID,
             ),
-            ManualCheckAndCompleteGuestsTable([self.principal_guest]),
+            _with_attributes_for_aria_labelledby(
+                ManualCheckAndCompleteGuestsTable([self.principal_guest]),
+                DEDUP_PRINCIPAL_RECORD_TITLE_ID,
+            ),
         ]
 
 
@@ -1774,11 +1797,19 @@ class SelectAndReviewRecordsAccommodationCheckAndCompleteStepView(
 
     def get_tables(self):
         return [
-            ManualSelectCorrectDetailsAccommodationTable(
-                MvAccommodation.objects.filter(pk__in=self.selected_accommodation_ids)
+            _with_attributes_for_aria_labelledby(
+                ManualSelectCorrectDetailsAccommodationTable(
+                    MvAccommodation.objects.filter(
+                        pk__in=self.selected_accommodation_ids
+                    )
+                ),
+                DEDUP_ORIGINAL_RECORDS_TITLE_ID,
             ),
-            ManualSelectCorrectDetailsAccommodationTable(
-                [self.principal_accommodation]
+            _with_attributes_for_aria_labelledby(
+                ManualSelectCorrectDetailsAccommodationTable(
+                    [self.principal_accommodation]
+                ),
+                DEDUP_PRINCIPAL_RECORD_TITLE_ID,
             ),
         ]
 
