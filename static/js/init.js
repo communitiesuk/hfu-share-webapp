@@ -6,8 +6,12 @@ import { initFilteredSection } from "./filtered-section.js";
 import { initMultiValueTextInput } from "./multi-value-text-input.js";
 import { initSafeguardingForm } from "./safeguarding-form.js";
 import { initSearchableSelect } from "./searchable-select.js";
+import { initAll as initGovukFrontend } from "govuk-frontend";
+import { initAll as initMOJFrontend } from "moj-frontend";
 
 const initAll = () => {
+    initGovukFrontend();
+    initMOJFrontend();
     initSafeguardingForm();
     initSearchableSelect();
     initFilteredSection();
