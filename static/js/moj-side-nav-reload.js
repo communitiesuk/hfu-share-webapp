@@ -1,5 +1,5 @@
-import { initAll as initGovukFrontend } from "../govuk-frontend/govuk-frontend-6.6.0.min.js";
-import { initAll as initMOJFrontend } from "../moj-frontend/moj-frontend-11.1.0.min.js";
+import { initAll as initGovukFrontend } from "govuk-frontend";
+import { initAll as initMOJFrontend } from "moj-frontend";
 import { initMOJSideNavMobileScroll } from "./moj-side-nav-mobile-scroll.js";
 
 const SIDE_NAV_LIST_CLASS = ".moj-side-navigation__list";

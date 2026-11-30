@@ -24,6 +24,14 @@
               href="{% static 'govuk-frontend/assets/images/govuk-icon-180.png' %}">
         <link rel="manifest"
               href="{% static 'govuk-frontend/assets/manifest.json' %}">
+        <script type="importmap" nonce="{{request.csp_nonce}}">
+        {
+          "imports": {
+            "govuk-frontend": "{% govuk_frontend_js_path %}",
+            "moj-frontend": "{% moj_frontend_js_path %}"
+          }
+        }
+        </script>
         <link rel="stylesheet" href="{% govuk_frontend_css_path %}">
         <link rel="stylesheet" href="{% moj_frontend_css_path %}">
         <link rel="stylesheet" href="{% static 'css/styles.css' %}">
@@ -73,23 +81,9 @@
             </main>
         </div>
         {% include "webapp/components/footer/footer.html" %}
-        <script type="module" src="{% govuk_frontend_js_path %}"></script>
-        <script type="module" nonce="{{request.csp_nonce}}">
-            import {
-              initAll
-            } from "{% govuk_frontend_js_path %}"
-            initAll()
-        </script>
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"
                 integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4="
                 crossorigin="anonymous"></script>
-        <script type="module" src="{% moj_frontend_js_path %}"></script>
-        <script type="module" nonce="{{request.csp_nonce}}">
-            import {
-              initAll
-            } from "{% moj_frontend_js_path %}"
-            initAll()
-        </script>
         <script src="{% static 'accessible-autocomplete/accessible-autocomplete.min.js' %}"></script>
         <script type="module" nonce="{{request.csp_nonce}}">
             import {
