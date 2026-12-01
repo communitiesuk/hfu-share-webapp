@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.35.0](https://github.com/communitiesuk/hfu-share-webapp/compare/2.34.0...2.35.0) (2026-12-01)
+
+
+### Features
+
+* upgrade MOJ Frontend to v12.0.1 ([#373](https://github.com/communitiesuk/hfu-share-webapp/issues/373)) ([3a3441f](https://github.com/communitiesuk/hfu-share-webapp/commit/3a3441f024bb4ca6dcfdfa41512e7354e6b0ad93))
+
+
+### Bug Fixes
+
+* address regression where we had multiple places to write gov and moj frontend version by using import maps ([#372](https://github.com/communitiesuk/hfu-share-webapp/issues/372)) ([4c72c96](https://github.com/communitiesuk/hfu-share-webapp/commit/4c72c96fd6888e947072154057a4a281a4f7ebd0))
+* don't show "None" for empty interaction notes ([#381](https://github.com/communitiesuk/hfu-share-webapp/issues/381)) ([5199f64](https://github.com/communitiesuk/hfu-share-webapp/commit/5199f644744752c0971742a76876757401e8d264))
+* set more location fields on accommodation assign ([#370](https://github.com/communitiesuk/hfu-share-webapp/issues/370)) ([b8d59aa](https://github.com/communitiesuk/hfu-share-webapp/commit/b8d59aa27c30c0f9998c880a023d68919fbfb646))
+
 ## [2.34.0](https://github.com/communitiesuk/hfu-share-webapp/compare/2.33.0...2.34.0) (2026-11-26)
 
 
