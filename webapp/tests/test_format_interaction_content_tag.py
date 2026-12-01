@@ -273,3 +273,6 @@ class FormatInteractionContentTagTests(BaseSimpleTestCase):
         )
 
         self.assertHTMLEqual(result, expected)
+
+    def test_none_returns_empty_string(self):
+        self.assertEqual(format_interaction_content(None), "")

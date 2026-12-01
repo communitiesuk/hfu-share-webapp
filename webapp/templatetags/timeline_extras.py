@@ -75,6 +75,9 @@ def format_interaction_content(text):
     # up to any number of people
     # converts to a html unordered list
 
+    if not text:
+        return ""
+
     sanitised_text = strip_tags(text)
 
     # Append a Disclosure Scotland clarification to Enhanced DBS check notes.
