@@ -143,6 +143,8 @@ class ExampleTableFilter(FilterSet):
 
 
 class PendingAccessRequestsTable(TableHeadingMixin, tables.Table):
+    table_heading_id = f"pending-{ACCESS_REQUESTS_TABLE_ID_PREFIX}"
+
     group_info = Column(
         verbose_name="Request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
@@ -151,11 +153,6 @@ class PendingAccessRequestsTable(TableHeadingMixin, tables.Table):
         verbose_name="Date of request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
     )
-
-    def __init__(self, *args: Any, **kwargs: Any):
-        super().__init__(
-            *args, heading_id=f"pending-{ACCESS_REQUESTS_TABLE_ID_PREFIX}", **kwargs
-        )
 
     def render_group_info(self, value, record):
         return render_govuk_link(
@@ -172,6 +169,8 @@ class PendingAccessRequestsTable(TableHeadingMixin, tables.Table):
 
 
 class RejectedAccessRequestsTable(TableHeadingMixin, tables.Table):
+    table_heading_id = f"rejected-{ACCESS_REQUESTS_TABLE_ID_PREFIX}"
+
     group_info = Column(
         verbose_name="Request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
@@ -190,11 +189,6 @@ class RejectedAccessRequestsTable(TableHeadingMixin, tables.Table):
             "td": {"class": f"{APP_TABLE_TD_CLASSES} app-table--align-right"},
         },
     )
-
-    def __init__(self, *args: Any, **kwargs: Any):
-        super().__init__(
-            *args, heading_id=f"rejected-{ACCESS_REQUESTS_TABLE_ID_PREFIX}", **kwargs
-        )
 
     def render_group_info(self, value, record):
         return render_govuk_link(
@@ -223,6 +217,8 @@ class RejectedAccessRequestsTable(TableHeadingMixin, tables.Table):
 
 
 class ApprovedAccessRequestsTable(TableHeadingMixin, tables.Table):
+    table_heading_id = f"approved-{ACCESS_REQUESTS_TABLE_ID_PREFIX}"
+
     group_info = Column(
         verbose_name="Request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
@@ -231,11 +227,6 @@ class ApprovedAccessRequestsTable(TableHeadingMixin, tables.Table):
         verbose_name="Date of request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
     )
-
-    def __init__(self, *args: Any, **kwargs: Any):
-        super().__init__(
-            *args, heading_id=f"approved-{ACCESS_REQUESTS_TABLE_ID_PREFIX}", **kwargs
-        )
 
     def render_group_info(self, value, record):
         return render_govuk_link(
