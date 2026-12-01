@@ -50,6 +50,7 @@ from webapp.constants import (
 from webapp.mixins import (
     PageTitleMixin,
     SectionHeadingMixin,
+    TableHeadingMixin,
     UserActionsMixin,
 )
 from webapp.templatetags.link_renderers import render_app_form_link, render_govuk_link
@@ -61,9 +62,6 @@ from webapp.utils import (
 logger = logging.getLogger(__name__)
 
 ACCESS_REQUESTS_TABLE_ID_PREFIX = "access-requests-table"
-PENDING_ACCESS_REQUESTS_TABLE_ID = f"pending-{ACCESS_REQUESTS_TABLE_ID_PREFIX}"
-REJECTED_ACCESS_REQUESTS_TABLE_ID = f"rejected-{ACCESS_REQUESTS_TABLE_ID_PREFIX}"
-APPROVED_ACCESS_REQUESTS_TABLE_ID = f"approved-{ACCESS_REQUESTS_TABLE_ID_PREFIX}"
 
 
 @login_not_required
@@ -144,10 +142,7 @@ class ExampleTableFilter(FilterSet):
         }
 
 
-class PendingAccessRequestsTable(tables.Table):
-    table_heading_id = PENDING_ACCESS_REQUESTS_TABLE_ID
-    table_aria_labelledby = PENDING_ACCESS_REQUESTS_TABLE_ID
-
+class PendingAccessRequestsTable(TableHeadingMixin, tables.Table):
     group_info = Column(
         verbose_name="Request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
@@ -156,6 +151,11 @@ class PendingAccessRequestsTable(tables.Table):
         verbose_name="Date of request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
     )
+
+    def __init__(self, *args: Any, **kwargs: Any):
+        super().__init__(
+            *args, heading_id=f"pending-{ACCESS_REQUESTS_TABLE_ID_PREFIX}", **kwargs
+        )
 
     def render_group_info(self, value, record):
         return render_govuk_link(
@@ -171,10 +171,7 @@ class PendingAccessRequestsTable(tables.Table):
         empty_text = "You have no pending requests"
 
 
-class RejectedAccessRequestsTable(tables.Table):
-    table_heading_id = REJECTED_ACCESS_REQUESTS_TABLE_ID
-    table_aria_labelledby = REJECTED_ACCESS_REQUESTS_TABLE_ID
-
+class RejectedAccessRequestsTable(TableHeadingMixin, tables.Table):
     group_info = Column(
         verbose_name="Request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
@@ -193,6 +190,11 @@ class RejectedAccessRequestsTable(tables.Table):
             "td": {"class": f"{APP_TABLE_TD_CLASSES} app-table--align-right"},
         },
     )
+
+    def __init__(self, *args: Any, **kwargs: Any):
+        super().__init__(
+            *args, heading_id=f"rejected-{ACCESS_REQUESTS_TABLE_ID_PREFIX}", **kwargs
+        )
 
     def render_group_info(self, value, record):
         return render_govuk_link(
@@ -220,10 +222,7 @@ class RejectedAccessRequestsTable(tables.Table):
         empty_text = "You have no rejected requests"
 
 
-class ApprovedAccessRequestsTable(tables.Table):
-    table_heading_id = APPROVED_ACCESS_REQUESTS_TABLE_ID
-    table_aria_labelledby = APPROVED_ACCESS_REQUESTS_TABLE_ID
-
+class ApprovedAccessRequestsTable(TableHeadingMixin, tables.Table):
     group_info = Column(
         verbose_name="Request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
@@ -232,6 +231,11 @@ class ApprovedAccessRequestsTable(tables.Table):
         verbose_name="Date of request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
     )
+
+    def __init__(self, *args: Any, **kwargs: Any):
+        super().__init__(
+            *args, heading_id=f"approved-{ACCESS_REQUESTS_TABLE_ID_PREFIX}", **kwargs
+        )
 
     def render_group_info(self, value, record):
         return render_govuk_link(
