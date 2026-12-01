@@ -70,6 +70,7 @@ from webapp.mixins import (
     PaginatorClassMixin,
     PermissionsMixin,
     SectionHeadingMixin,
+    TableHeadingMixin,
     TableRendererMixin,
     WizardPageTitleMixin,
 )
@@ -97,13 +98,6 @@ logger = logging.getLogger(__name__)
 
 DEDUP_ORIGINAL_RECORDS_TITLE_ID = "dedup-original-records-title"
 DEDUP_PRINCIPAL_RECORD_TITLE_ID = "dedup-principal-record-title"
-
-
-def _with_attributes_for_aria_labelledby(table, table_heading_id):
-    """Point a table's scrollable-pane region at a visible heading by id."""
-    table.table_heading_id = table_heading_id
-    table.table_aria_labelledby = table_heading_id
-    return table
 
 
 def get_non_principal_records(records):
@@ -1482,7 +1476,7 @@ class SelectAndReviewRecordsGuestSelectAccommodationRequestStepView(
 
 # Select correct details for deduplication
 # Sponsors
-class ManualSelectCorrectDetailsSponsorsTable(dj_tables.Table):
+class ManualSelectCorrectDetailsSponsorsTable(TableHeadingMixin, dj_tables.Table):
     context: dict[str, Any]
     request: HttpRequest
 
@@ -1547,7 +1541,7 @@ class SelectAndReviewRecordsSponsorSelectCorrectDetailsStepView(
 
 
 # Guests
-class ManualSelectCorrectDetailsGuestsTable(dj_tables.Table):
+class ManualSelectCorrectDetailsGuestsTable(TableHeadingMixin, dj_tables.Table):
     context: dict[str, Any]
     request: HttpRequest
 
@@ -1633,7 +1627,9 @@ class SelectAndReviewRecordsGuestSelectCorrectDetailsStepView(
 
 
 # Accommodations
-class ManualSelectCorrectDetailsAccommodationTable(dj_tables.Table, TableRendererMixin):
+class ManualSelectCorrectDetailsAccommodationTable(
+    TableHeadingMixin, dj_tables.Table, TableRendererMixin
+):
     context: dict[str, Any]
     request: HttpRequest
 
@@ -1704,21 +1700,19 @@ class SelectAndReviewRecordsSponsorCheckAndCompleteStepView(
 
     def get_tables(self):
         return [
-            _with_attributes_for_aria_labelledby(
-                ManualSelectCorrectDetailsSponsorsTable(
-                    MvVolunteer.objects.filter(pk__in=self.selected_sponsor_ids)
-                ),
-                DEDUP_ORIGINAL_RECORDS_TITLE_ID,
+            ManualSelectCorrectDetailsSponsorsTable(
+                MvVolunteer.objects.filter(pk__in=self.selected_sponsor_ids),
+                heading_id=DEDUP_ORIGINAL_RECORDS_TITLE_ID,
             ),
-            _with_attributes_for_aria_labelledby(
-                ManualSelectCorrectDetailsSponsorsTable([self.principal_sponsor]),
-                DEDUP_PRINCIPAL_RECORD_TITLE_ID,
+            ManualSelectCorrectDetailsSponsorsTable(
+                [self.principal_sponsor],
+                heading_id=DEDUP_PRINCIPAL_RECORD_TITLE_ID,
             ),
         ]
 
 
 # Guests
-class ManualCheckAndCompleteGuestsTable(dj_tables.Table):
+class ManualCheckAndCompleteGuestsTable(TableHeadingMixin, dj_tables.Table):
     context: dict[str, Any]
     request: HttpRequest
 
@@ -1769,15 +1763,13 @@ class SelectAndReviewRecordsGuestCheckAndCompleteStepView(
 
     def get_tables(self):
         return [
-            _with_attributes_for_aria_labelledby(
-                ManualSelectCorrectDetailsGuestsTable(
-                    MvPerson.objects.filter(pk__in=self.selected_guest_ids)
-                ),
-                DEDUP_ORIGINAL_RECORDS_TITLE_ID,
+            ManualSelectCorrectDetailsGuestsTable(
+                MvPerson.objects.filter(pk__in=self.selected_guest_ids),
+                heading_id=DEDUP_ORIGINAL_RECORDS_TITLE_ID,
             ),
-            _with_attributes_for_aria_labelledby(
-                ManualCheckAndCompleteGuestsTable([self.principal_guest]),
-                DEDUP_PRINCIPAL_RECORD_TITLE_ID,
+            ManualCheckAndCompleteGuestsTable(
+                [self.principal_guest],
+                heading_id=DEDUP_PRINCIPAL_RECORD_TITLE_ID,
             ),
         ]
 
@@ -1797,19 +1789,13 @@ class SelectAndReviewRecordsAccommodationCheckAndCompleteStepView(
 
     def get_tables(self):
         return [
-            _with_attributes_for_aria_labelledby(
-                ManualSelectCorrectDetailsAccommodationTable(
-                    MvAccommodation.objects.filter(
-                        pk__in=self.selected_accommodation_ids
-                    )
-                ),
-                DEDUP_ORIGINAL_RECORDS_TITLE_ID,
+            ManualSelectCorrectDetailsAccommodationTable(
+                MvAccommodation.objects.filter(pk__in=self.selected_accommodation_ids),
+                heading_id=DEDUP_ORIGINAL_RECORDS_TITLE_ID,
             ),
-            _with_attributes_for_aria_labelledby(
-                ManualSelectCorrectDetailsAccommodationTable(
-                    [self.principal_accommodation]
-                ),
-                DEDUP_PRINCIPAL_RECORD_TITLE_ID,
+            ManualSelectCorrectDetailsAccommodationTable(
+                [self.principal_accommodation],
+                heading_id=DEDUP_PRINCIPAL_RECORD_TITLE_ID,
             ),
         ]
 
