@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -37,6 +38,10 @@ SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = bool(os.environ.get("DEBUG", default=0))
+
+# django-debug-toolbar is a dev-only dependency so only enable it when DEBUG
+# is on and the package is actually importable
+DEBUG_TOOLBAR_ENABLED = DEBUG and importlib.util.find_spec("debug_toolbar") is not None
 
 ALLOWED_HOSTS = (os.environ.get("DJANGO_ALLOWED_HOSTS") or "").split(" ")
 
@@ -95,7 +100,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "debug_toolbar",
     "django_tables2",
     "django_filters",
     "crispy_forms",
@@ -105,13 +109,15 @@ INSTALLED_APPS = [
     "csp",
 ]
 
+if DEBUG_TOOLBAR_ENABLED:
+    INSTALLED_APPS += ["debug_toolbar"]
+
 CRISPY_ALLOWED_TEMPLATE_PACKS = ["gds"]
 CRISPY_TEMPLATE_PACK = "gds"
 
 MIDDLEWARE = [
     "csp.middleware.CSPMiddleware",
     "webapp.middleware.PermissionsPolicyMiddleware",
-    "debug_toolbar.middleware.DebugToolbarMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "webapp.middleware.HealthCheckMiddleware",
@@ -133,6 +139,12 @@ MIDDLEWARE += [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+if DEBUG_TOOLBAR_ENABLED:
+    # Insert after PermissionsPolicyMiddleware to preserve middleware ordering.
+    MIDDLEWARE.insert(
+        MIDDLEWARE.index("webapp.middleware.PermissionsPolicyMiddleware") + 1,
+        "debug_toolbar.middleware.DebugToolbarMiddleware",
+    )
 
 INTERNAL_IPS = ["127.0.0.1"]
 
