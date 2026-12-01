@@ -29,6 +29,17 @@ on:
           - aws-dev
           - aws-staging
           - aws-prod
+  workflow_call:
+    inputs:
+      refToDeploy:
+        description: "Branch, tag or commit SHA1 to deploy"
+        required: false
+        type: string
+        default: 'main'
+      environment:
+        description: 'Deployment Environment'
+        required: true
+        type: string
 
 defaults:
   run:
