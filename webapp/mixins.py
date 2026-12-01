@@ -981,6 +981,19 @@ class TableRendererMixin:
         return ""
 
 
+class TableHeadingMixin:
+    table_heading_id: str | None = None
+
+    def __init__(self, *args: Any, heading_id: str | None = None, **kwargs: Any):
+        super().__init__(*args, **kwargs)
+        if heading_id is not None:
+            self.table_heading_id = heading_id
+
+    @property
+    def table_aria_labelledby(self) -> str | None:
+        return self.table_heading_id
+
+
 Context: TypeAlias = dict[str, Any]
 
 

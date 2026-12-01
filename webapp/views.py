@@ -50,6 +50,7 @@ from webapp.constants import (
 from webapp.mixins import (
     PageTitleMixin,
     SectionHeadingMixin,
+    TableHeadingMixin,
     UserActionsMixin,
 )
 from webapp.templatetags.link_renderers import render_app_form_link, render_govuk_link
@@ -59,6 +60,8 @@ from webapp.utils import (
 )
 
 logger = logging.getLogger(__name__)
+
+ACCESS_REQUESTS_TABLE_ID_PREFIX = "access-requests-table"
 
 
 @login_not_required
@@ -139,7 +142,9 @@ class ExampleTableFilter(FilterSet):
         }
 
 
-class PendingAccessRequestsTable(tables.Table):
+class PendingAccessRequestsTable(TableHeadingMixin, tables.Table):
+    table_heading_id = f"pending-{ACCESS_REQUESTS_TABLE_ID_PREFIX}"
+
     group_info = Column(
         verbose_name="Request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
@@ -163,7 +168,9 @@ class PendingAccessRequestsTable(tables.Table):
         empty_text = "You have no pending requests"
 
 
-class RejectedAccessRequestsTable(tables.Table):
+class RejectedAccessRequestsTable(TableHeadingMixin, tables.Table):
+    table_heading_id = f"rejected-{ACCESS_REQUESTS_TABLE_ID_PREFIX}"
+
     group_info = Column(
         verbose_name="Request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,
@@ -209,7 +216,9 @@ class RejectedAccessRequestsTable(tables.Table):
         empty_text = "You have no rejected requests"
 
 
-class ApprovedAccessRequestsTable(tables.Table):
+class ApprovedAccessRequestsTable(TableHeadingMixin, tables.Table):
+    table_heading_id = f"approved-{ACCESS_REQUESTS_TABLE_ID_PREFIX}"
+
     group_info = Column(
         verbose_name="Request",
         attrs=ACCESS_REQUEST_TABLE_COLUMN_ATTRS,

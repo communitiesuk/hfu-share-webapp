@@ -7,13 +7,15 @@
 {% block full_content %}
     <div class="govuk-summary-card">
         <div class="govuk-summary-card__title-wrapper">
-            <h2 class="govuk-summary-card__title">Original records to be deduplicated</h2>
+            <h2 id="{{ tables.0.table_heading_id }}"
+                class="govuk-summary-card__title">Original records to be deduplicated</h2>
         </div>
         <div class="govuk-summary-card__content">{% render_table tables.0 %}</div>
     </div>
     <div class="govuk-summary-card">
         <div class="govuk-summary-card__title-wrapper">
-            <h2 class="govuk-summary-card__title">Check the details are correct for the new principal record</h2>
+            <h2 id="{{ tables.1.table_heading_id }}"
+                class="govuk-summary-card__title">Check the details are correct for the new principal record</h2>
         </div>
         <div class="govuk-summary-card__content">{% render_table tables.1 %}</div>
     </div>

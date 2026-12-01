@@ -70,6 +70,7 @@ from webapp.mixins import (
     PaginatorClassMixin,
     PermissionsMixin,
     SectionHeadingMixin,
+    TableHeadingMixin,
     TableRendererMixin,
     WizardPageTitleMixin,
 )
@@ -93,6 +94,10 @@ from webapp.utils import (
 from webapp.widgets import CheckboxSelectMultipleWithTags, DatePicker, StackedRangeInput
 
 logger = logging.getLogger(__name__)
+
+
+DEDUP_ORIGINAL_RECORDS_TITLE_ID = "dedup-original-records-title"
+DEDUP_PRINCIPAL_RECORD_TITLE_ID = "dedup-principal-record-title"
 
 
 def get_non_principal_records(records):
@@ -1471,7 +1476,7 @@ class SelectAndReviewRecordsGuestSelectAccommodationRequestStepView(
 
 # Select correct details for deduplication
 # Sponsors
-class ManualSelectCorrectDetailsSponsorsTable(dj_tables.Table):
+class ManualSelectCorrectDetailsSponsorsTable(TableHeadingMixin, dj_tables.Table):
     context: dict[str, Any]
     request: HttpRequest
 
@@ -1536,7 +1541,7 @@ class SelectAndReviewRecordsSponsorSelectCorrectDetailsStepView(
 
 
 # Guests
-class ManualSelectCorrectDetailsGuestsTable(dj_tables.Table):
+class ManualSelectCorrectDetailsGuestsTable(TableHeadingMixin, dj_tables.Table):
     context: dict[str, Any]
     request: HttpRequest
 
@@ -1622,7 +1627,9 @@ class SelectAndReviewRecordsGuestSelectCorrectDetailsStepView(
 
 
 # Accommodations
-class ManualSelectCorrectDetailsAccommodationTable(dj_tables.Table, TableRendererMixin):
+class ManualSelectCorrectDetailsAccommodationTable(
+    TableHeadingMixin, dj_tables.Table, TableRendererMixin
+):
     context: dict[str, Any]
     request: HttpRequest
 
@@ -1694,14 +1701,18 @@ class SelectAndReviewRecordsSponsorCheckAndCompleteStepView(
     def get_tables(self):
         return [
             ManualSelectCorrectDetailsSponsorsTable(
-                MvVolunteer.objects.filter(pk__in=self.selected_sponsor_ids)
+                MvVolunteer.objects.filter(pk__in=self.selected_sponsor_ids),
+                heading_id=DEDUP_ORIGINAL_RECORDS_TITLE_ID,
             ),
-            ManualSelectCorrectDetailsSponsorsTable([self.principal_sponsor]),
+            ManualSelectCorrectDetailsSponsorsTable(
+                [self.principal_sponsor],
+                heading_id=DEDUP_PRINCIPAL_RECORD_TITLE_ID,
+            ),
         ]
 
 
 # Guests
-class ManualCheckAndCompleteGuestsTable(dj_tables.Table):
+class ManualCheckAndCompleteGuestsTable(TableHeadingMixin, dj_tables.Table):
     context: dict[str, Any]
     request: HttpRequest
 
@@ -1753,9 +1764,13 @@ class SelectAndReviewRecordsGuestCheckAndCompleteStepView(
     def get_tables(self):
         return [
             ManualSelectCorrectDetailsGuestsTable(
-                MvPerson.objects.filter(pk__in=self.selected_guest_ids)
+                MvPerson.objects.filter(pk__in=self.selected_guest_ids),
+                heading_id=DEDUP_ORIGINAL_RECORDS_TITLE_ID,
             ),
-            ManualCheckAndCompleteGuestsTable([self.principal_guest]),
+            ManualCheckAndCompleteGuestsTable(
+                [self.principal_guest],
+                heading_id=DEDUP_PRINCIPAL_RECORD_TITLE_ID,
+            ),
         ]
 
 
@@ -1775,10 +1790,12 @@ class SelectAndReviewRecordsAccommodationCheckAndCompleteStepView(
     def get_tables(self):
         return [
             ManualSelectCorrectDetailsAccommodationTable(
-                MvAccommodation.objects.filter(pk__in=self.selected_accommodation_ids)
+                MvAccommodation.objects.filter(pk__in=self.selected_accommodation_ids),
+                heading_id=DEDUP_ORIGINAL_RECORDS_TITLE_ID,
             ),
             ManualSelectCorrectDetailsAccommodationTable(
-                [self.principal_accommodation]
+                [self.principal_accommodation],
+                heading_id=DEDUP_PRINCIPAL_RECORD_TITLE_ID,
             ),
         ]
 

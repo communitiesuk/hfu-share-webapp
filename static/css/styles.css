@@ -40,22 +40,9 @@ th.orderable.govuk-table__header:last-child {
   padding-right: 10px;
 }
 
-.scrollable-table {
-  padding: 0 16px;
-  max-height: 1000px;
-  overflow-y: auto;
-}
-
-.scrollable-table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background-color: var(--govuk-body-background-colour);
-}
-
-.scrollable-table tbody th {
-  position: sticky;
-  left: 0;
+.table-container {
+  margin-top: 10px;
+  margin-bottom: 10px;
 }
 
 .app-band {
