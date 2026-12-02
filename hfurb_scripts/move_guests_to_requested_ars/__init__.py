@@ -75,27 +75,21 @@ def get_guest_moves_to_process() -> list[GuestMove]:
 
 def get_reason_not_to_move_guest(
     guest: MvPerson,
-    current: MvAccommodationRequest | None,
-    target: MvAccommodationRequest | None,
+    current_ar: MvAccommodationRequest,
+    target_ar: MvAccommodationRequest,
 ) -> str | None:
     if guest.is_archived:
         return ARCHIVED
 
-    if current is None:
-        return CURRENT_AR_NOT_FOUND
-
-    if target is None:
-        return TARGET_NOT_FOUND
-
     guest_ar = guest.get_accommodation_request()
 
-    if guest_ar == target:
+    if guest_ar == target_ar:
         return ALREADY_ON_TARGET
 
-    if guest_ar != current:
+    if guest_ar != current_ar:
         return NOT_ON_CURRENT_AR
 
-    if target.checks_status in CLOSED_STATUSES_THAT_CANNOT_RECEIVE_GUESTS:
+    if target_ar.checks_status in CLOSED_STATUSES_THAT_CANNOT_RECEIVE_GUESTS:
         return TARGET_CLOSED
 
     return None
@@ -117,51 +111,57 @@ def refresh_guest_details(
 
 
 def refresh_checks_status(
-    current: MvAccommodationRequest, target: MvAccommodationRequest
+    current_ar: MvAccommodationRequest, target_ar: MvAccommodationRequest
 ) -> None:
-    target.update_checks_status(
-        target.determine_checks_status_from_linked_objects(), author=AUTHOR
+    target_ar.update_checks_status(
+        target_ar.determine_checks_status_from_linked_objects(), author=AUTHOR
     )
 
-    if current.is_empty_group and current.checks_status not in (
+    if current_ar.is_empty_group and current_ar.checks_status not in (
         MvAccommodationRequest.ChecksStatus.CLOSED_DUPLICATE,
         MvAccommodationRequest.ChecksStatus.CANCELLED,
     ):
-        current.update_checks_status(
+        current_ar.update_checks_status(
             MvAccommodationRequest.ChecksStatus.CLOSED_EMPTY, author=AUTHOR
         )
     else:
-        current.update_checks_status(
-            current.determine_checks_status_from_linked_objects(), author=AUTHOR
+        current_ar.update_checks_status(
+            current_ar.determine_checks_status_from_linked_objects(), author=AUTHOR
         )
 
 
 def move_guest_between_ars(
-    guest: MvPerson, current: MvAccommodationRequest, target: MvAccommodationRequest
+    guest: MvPerson,
+    current_ar: MvAccommodationRequest,
+    target_ar: MvAccommodationRequest,
 ) -> None:
-    guest.accommodation_request = target
+    guest.accommodation_request = target_ar
     guest.save()
 
-    target_person_ids = list(target.person_id or [])
+    target_person_ids = list(target_ar.person_id or [])
     if guest.id not in target_person_ids:
         target_person_ids.append(guest.id)
-    refresh_guest_details(target, target_person_ids)
+    refresh_guest_details(target_ar, target_person_ids)
 
     refresh_guest_details(
-        current,
-        [person_id for person_id in current.person_id or [] if person_id != guest.id],
+        current_ar,
+        [
+            person_id
+            for person_id in current_ar.person_id or []
+            if person_id != guest.id
+        ],
     )
 
-    refresh_checks_status(current, target)
+    refresh_checks_status(current_ar, target_ar)
 
     create_guest_moved_interaction(
-        current,
-        f"{guest.get_full_name()} was moved to {target.id}.",
+        current_ar,
+        f"{guest.get_full_name()} was moved to {target_ar.id}.",
     )
     create_guest_moved_interaction(
-        target,
+        target_ar,
         f"{guest.get_full_name()} was moved to this accommodation request "
-        f"from {current.id}.",
+        f"from {current_ar.id}.",
     )
 
 
@@ -181,20 +181,24 @@ def create_guest_moved_interaction(
 def move_guest(guest: MvPerson, guest_move: GuestMove, dry_run: bool) -> str | None:
     try:
         # Loaded per guest, as moving an earlier guest in the file can change them
-        current = MvAccommodationRequest.objects.filter(
+        current_ar = MvAccommodationRequest.objects.filter(
             id=guest_move.current_ar_id
         ).first()
+        if current_ar is None:
+            return CURRENT_AR_NOT_FOUND
 
-        target = MvAccommodationRequest.objects.filter(
+        target_ar = MvAccommodationRequest.objects.filter(
             id=guest_move.target_ar_id
         ).first()
+        if target_ar is None:
+            return TARGET_NOT_FOUND
 
-        reason = get_reason_not_to_move_guest(guest, current, target)
-        if reason or current is None or target is None:
-            return reason
+        reason_not_to_move = get_reason_not_to_move_guest(guest, current_ar, target_ar)
+        if reason_not_to_move:
+            return reason_not_to_move
 
         with transaction.atomic():
-            move_guest_between_ars(guest, current, target)
+            move_guest_between_ars(guest, current_ar, target_ar)
             if dry_run:
                 transaction.set_rollback(True)
 
@@ -202,8 +206,8 @@ def move_guest(guest: MvPerson, guest_move: GuestMove, dry_run: bool) -> str | N
             "%s Guest %s from AccommodationRequest %s to %s",
             "Would move" if dry_run else "Moved",
             guest.id,
-            current.id,
-            target.id,
+            current_ar.id,
+            target_ar.id,
         )
     except Exception as exc:
         logger.warning("Failed to move Guest %s: %s", guest.id, type(exc).__name__)
@@ -235,15 +239,17 @@ def process_guest_moves(guest_moves: list[GuestMove], dry_run: bool) -> None:
 
     for guest_move in guest_moves:
         guest = guests.get(guest_move.guest_id)
-        reason: str | None
+        reason_not_to_move: str | None
         if guest is None:
-            reason = NOT_FOUND
+            reason_not_to_move = NOT_FOUND
         else:
-            reason = move_guest(guest, guest_move, dry_run)
+            reason_not_to_move = move_guest(guest, guest_move, dry_run)
 
-        if reason:
-            logger.info("Not moving Guest %s as %s", guest_move.guest_id, reason)
-            not_moved[reason].append(guest_move.guest_id)
+        if reason_not_to_move:
+            logger.info(
+                "Not moving Guest %s as %s", guest_move.guest_id, reason_not_to_move
+            )
+            not_moved[reason_not_to_move].append(guest_move.guest_id)
         else:
             moved_count += 1
 
