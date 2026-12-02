@@ -44,6 +44,25 @@ class MvGroupSplitMethodsTest(BaseTestCase):
 
         self.assertEqual(result, 25)
 
+    def test_min_age_with_some_guests_without_age(self):
+        group = MvGroupFactory()
+        person_1 = MvPersonFactory(age=25, group=group)
+        person_2 = MvPersonFactory(age=30, group=group)
+        person_3 = MvPersonFactory(age=None, group=group)
+
+        result = group._min_age([person_1, person_2, person_3])
+
+        self.assertEqual(result, 25)
+
+    def test_min_age_with_guests_without_age(self):
+        group = MvGroupFactory()
+        person_1 = MvPersonFactory(age=None, group=group)
+        person_2 = MvPersonFactory(age=None, group=group)
+
+        result = group._min_age([person_1, person_2])
+
+        self.assertIsNone(result)
+
     def test_max_age_with_empty_list(self):
         group = MvGroupFactory()
 
@@ -61,6 +80,27 @@ class MvGroupSplitMethodsTest(BaseTestCase):
 
         self.assertEqual(result, 45)
 
+    def test_max_age_with_sme_guests_without_age(self):
+        group = MvGroupFactory()
+        person_1 = MvPersonFactory(age=25, group=group)
+        person_2 = MvPersonFactory(age=30, group=group)
+        person_3 = MvPersonFactory(age=45, group=group)
+        person_4 = MvPersonFactory(age=None, group=group)
+
+        result = group._max_age([person_1, person_2, person_3, person_4])
+
+        self.assertEqual(result, 45)
+
+    def test_max_age_with_guests_without_age(self):
+        group = MvGroupFactory()
+        person_1 = MvPersonFactory(age=None, group=group)
+        person_2 = MvPersonFactory(age=None, group=group)
+        person_3 = MvPersonFactory(age=None, group=group)
+
+        result = group._max_age([person_1, person_2, person_3])
+
+        self.assertIsNone(result)
+
     def test_primary_contact_with_empty_list(self):
         group = MvGroupFactory()
 
@@ -77,6 +117,35 @@ class MvGroupSplitMethodsTest(BaseTestCase):
         result = group._primary_contact([person_1, person_2, person_3])
 
         self.assertEqual(result, person_3)
+
+    def test_primary_contact_returns_guest_when_only_one_and_does_not_have_age(self):
+        group = MvGroupFactory()
+        person = MvPersonFactory(age=None, group=group)
+
+        result = group._primary_contact([person])
+
+        self.assertEqual(result, person)
+
+    def test_primary_contact_returns_guest_when_one_does_not_have_age(self):
+        group = MvGroupFactory()
+        person_1 = MvPersonFactory(age=25, group=group)
+        person_2 = MvPersonFactory(age=30, group=group)
+        person_3 = MvPersonFactory(age=45, group=group)
+        person_4 = MvPersonFactory(age=None, group=group)
+
+        result = group._primary_contact([person_1, person_2, person_3, person_4])
+
+        self.assertEqual(result, person_3)
+
+    def test_primary_contact_returns_first_person_when_none_have_age(self):
+        group = MvGroupFactory()
+        person_1 = MvPersonFactory(age=None, group=group)
+        person_2 = MvPersonFactory(age=None, group=group)
+        person_3 = MvPersonFactory(age=None, group=group)
+
+        result = group._primary_contact([person_1, person_2, person_3])
+
+        self.assertEqual(result, person_1)
 
     def test_primary_name_with_both_names(self):
         group = MvGroupFactory(
