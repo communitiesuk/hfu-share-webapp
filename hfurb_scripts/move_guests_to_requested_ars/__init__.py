@@ -123,7 +123,10 @@ def refresh_checks_status(
         target.determine_checks_status_from_linked_objects(), author=AUTHOR
     )
 
-    if current.is_empty_group:
+    if current.is_empty_group and current.checks_status not in (
+        MvAccommodationRequest.ChecksStatus.CLOSED_DUPLICATE,
+        MvAccommodationRequest.ChecksStatus.CANCELLED,
+    ):
         current.update_checks_status(
             MvAccommodationRequest.ChecksStatus.CLOSED_EMPTY, author=AUTHOR
         )
