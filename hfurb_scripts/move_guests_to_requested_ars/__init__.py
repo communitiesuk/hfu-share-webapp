@@ -75,24 +75,25 @@ def get_guest_moves_to_process() -> list[GuestMove]:
 
 def get_reason_not_to_move_guest(
     guest: MvPerson,
-    guest_move: GuestMove,
     current: MvAccommodationRequest | None,
     target: MvAccommodationRequest | None,
 ) -> str | None:
     if guest.is_archived:
         return ARCHIVED
 
-    if guest.accommodation_request == guest_move.target_ar_id:
-        return ALREADY_ON_TARGET
-
-    if guest.accommodation_request != guest_move.current_ar_id:
-        return NOT_ON_CURRENT_AR
-
     if current is None:
         return CURRENT_AR_NOT_FOUND
 
     if target is None:
         return TARGET_NOT_FOUND
+
+    guest_ar = guest.get_accommodation_request()
+
+    if guest_ar == target:
+        return ALREADY_ON_TARGET
+
+    if guest_ar != current:
+        return NOT_ON_CURRENT_AR
 
     if target.checks_status in CLOSED_STATUSES_THAT_CANNOT_RECEIVE_GUESTS:
         return TARGET_CLOSED
@@ -136,10 +137,11 @@ def move_guest_between_ars(
     guest: MvPerson, current: MvAccommodationRequest, target: MvAccommodationRequest
 ) -> None:
     guest.accommodation_request = target
+    guest.save()
 
-    target_person_ids = [person_id for person_id in target.person_id or []]
+    target_person_ids = list(target.person_id or [])
     if guest.id not in target_person_ids:
-        target.person_id.append(guest.id)
+        target_person_ids.append(guest.id)
     refresh_guest_details(target, target_person_ids)
 
     refresh_guest_details(
@@ -161,7 +163,7 @@ def move_guest(guest: MvPerson, guest_move: GuestMove, dry_run: bool) -> str | N
             id=guest_move.target_ar_id
         ).first()
 
-        reason = get_reason_not_to_move_guest(guest, guest_move, current, target)
+        reason = get_reason_not_to_move_guest(guest, current, target)
         if reason or current is None or target is None:
             return reason
 
