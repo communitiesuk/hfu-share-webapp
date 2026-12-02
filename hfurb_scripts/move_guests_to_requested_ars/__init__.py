@@ -12,7 +12,7 @@ from django.db import transaction
 from django.utils import timezone
 from dotenv import load_dotenv
 
-from ontology.models import MvAccommodationRequest, MvPerson
+from ontology.models import MvAccommodationRequest, MvInteraction, MvPerson
 from webapp.s3 import get_s3_client
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -150,6 +150,29 @@ def move_guest_between_ars(
     )
 
     refresh_checks_status(current, target)
+
+    create_guest_moved_interaction(
+        current,
+        f"{guest.get_full_name()} was moved to {target.id}.",
+    )
+    create_guest_moved_interaction(
+        target,
+        f"{guest.get_full_name()} was moved to this accommodation request "
+        f"from {current.id}.",
+    )
+
+
+def create_guest_moved_interaction(
+    accommodation_request: MvAccommodationRequest, notes: str
+) -> None:
+    MvInteraction.create_interaction(
+        interaction_contact=MvInteraction.InteractionContact.GUEST_MOVED,
+        interaction_type=MvInteraction.InteractionContact.GUEST_MOVED,
+        linked_accommodation_request=accommodation_request,
+        created_by=None,
+        title=MvInteraction.InteractionContact.GUEST_MOVED,
+        interaction_notes=notes,
+    )
 
 
 def move_guest(guest: MvPerson, guest_move: GuestMove, dry_run: bool) -> str | None:

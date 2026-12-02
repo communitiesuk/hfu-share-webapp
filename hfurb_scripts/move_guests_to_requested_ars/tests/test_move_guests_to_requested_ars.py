@@ -22,7 +22,7 @@ from hfurb_scripts.move_guests_to_requested_ars import (
     move_guests_to_requested_ars,
 )
 from hfurb_scripts.tests.base import BaseScriptTestCaseWithSession
-from ontology.models import MvAccommodationRequest, MvPerson
+from ontology.models import MvAccommodationRequest, MvInteraction, MvPerson
 from ontology.tests.factories import MvAccommodationRequestFactory, MvPersonFactory
 
 LOGGER_NAME = "hfurb_scripts.move_guests_to_requested_ars"
@@ -242,6 +242,30 @@ class TestMovesGuest(MoveGuestsToRequestedArsTestCase):
         self.assertEqual(["moving-guest"], self.current.person_id)
         self.guest.refresh_from_db()
         self.assertEqual(self.current, self.guest.get_accommodation_request())
+        self.assertFalse(MvInteraction.objects.exists())
+
+    def test_adds_a_guest_moved_interaction_to_both_ars(self, get_guest_moves):
+        self.run_script()
+
+        current_interaction = MvInteraction.objects.get(
+            linked_accommodation_request=self.current
+        )
+        self.assertEqual("Guest moved", current_interaction.title)
+        self.assertEqual("Guest moved", current_interaction.interaction_contact)
+        self.assertIsNone(current_interaction.created_by)
+        self.assertEqual(
+            "Moving Guest was moved to target-ar.",
+            current_interaction.interaction_notes,
+        )
+
+        target_interaction = MvInteraction.objects.get(
+            linked_accommodation_request=self.target
+        )
+        self.assertEqual("Guest moved", target_interaction.title)
+        self.assertEqual(
+            "Moving Guest was moved to this accommodation request from current-ar.",
+            target_interaction.interaction_notes,
+        )
 
     def test_logs_a_summary(self, get_guest_moves):
         get_guest_moves.return_value = [

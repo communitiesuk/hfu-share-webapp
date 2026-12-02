@@ -41,6 +41,7 @@ class MvInteraction(models.Model):
         VISA_APPLICATION_ISSUED = "Visa application issued"
         RECORD_DEDUPLICATED = "Record deduplicated"
         RECORD_DEDUPLICATION_UNDONE = "Deduplication undone"
+        GUEST_MOVED = "Guest moved"
         WALES_MIGRATION = "Wales migration"
         CURRENT_ACCOMMODATION_AND_HOST_CONFIRMED = (
             "Current accommodation and host confirmed"
