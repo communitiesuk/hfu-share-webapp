@@ -129,6 +129,34 @@ class TestMovesGuest(MoveGuestsToRequestedArsTestCase):
             self.current.checks_status,
         )
 
+    def test_keeps_closed_duplicate_status_on_emptied_current_ar(self, get_guest_moves):
+        self.current.checks_status = (
+            MvAccommodationRequest.ChecksStatus.CLOSED_DUPLICATE
+        )
+        self.current.save()
+
+        self.run_script()
+
+        self.current.refresh_from_db()
+        self.assertEqual([], self.current.person_id)
+        self.assertEqual(
+            MvAccommodationRequest.ChecksStatus.CLOSED_DUPLICATE,
+            self.current.checks_status,
+        )
+
+    def test_keeps_cancelled_status_on_emptied_current_ar(self, get_guest_moves):
+        self.current.checks_status = MvAccommodationRequest.ChecksStatus.CANCELLED
+        self.current.save()
+
+        self.run_script()
+
+        self.current.refresh_from_db()
+        self.assertEqual([], self.current.person_id)
+        self.assertEqual(
+            MvAccommodationRequest.ChecksStatus.CANCELLED,
+            self.current.checks_status,
+        )
+
     def test_leaves_other_guests_on_current_ar(self, get_guest_moves):
         MvPersonFactory(
             id="staying-guest",
