@@ -22,7 +22,7 @@ from django_filters import MultipleChoiceFilter
 from django_tables2 import LazyPaginator
 
 from accounts.enums import GroupType
-from accounts.mixins import GroupRequiredMixin
+from accounts.mixins import GroupRequiredMixin, user_in_any_group_types
 from case_management.settings import FILE_DOWNLOAD_S3_BUCKET_NAME
 from deduplication.models import (
     AccommodationDuplicateGroup,
@@ -327,31 +327,20 @@ class UserActionsMixin(UserUtilitiesMixin):
         ctx["available_announcements"] = self.get_announcements()
         return ctx
 
-    def _normalize_group_types(self, group_types):
-        if group_types is None:
-            return []
-        if isinstance(group_types, (list, tuple, set)):
-            return group_types
-        return [group_types]
-
     def user_action_allowed(self, group_types=None, mode=ALLOW):
         request = getattr(self, "request", None)
         if request is None:
             return True
-        user = getattr(request, "user", None)
-        normalized_group_types = self._normalize_group_types(group_types)
-        if not normalized_group_types:
-            return True
-        user_group_types = self._get_user_group_types(user)
-        group_types_set = set(normalized_group_types)
-        in_group = bool(user_group_types & group_types_set)
+
+        in_group = user_in_any_group_types(
+            request.user,
+            group_types,
+        )
+
         return in_group if mode == self.ALLOW else not in_group
 
-    def user_can_edit(self, group_types=None, mode=ALLOW):
-        return self.user_action_allowed(group_types=group_types, mode=mode)
-
-    def user_can_download(self, group_types=None, mode=ALLOW):
-        return self.user_action_allowed(group_types=group_types, mode=mode)
+    user_can_edit = user_action_allowed
+    user_can_download = user_action_allowed
 
     def get_announcements(self):
         return Announcement.objects.filter(

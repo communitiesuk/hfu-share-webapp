@@ -5,6 +5,10 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpRequest
 
 from accounts.enums import GroupType
+from accounts.utils import (
+    normalize_group_input,
+    normalize_groups,
+)
 
 
 class GroupRequiredMixinProtocol(Protocol):
@@ -12,6 +16,7 @@ class GroupRequiredMixinProtocol(Protocol):
     group_name: str | list[str] | None
 
 
+@normalize_group_input
 def user_in_all_group_names(user, group_names):
     if not group_names:
         return True
@@ -19,12 +24,14 @@ def user_in_all_group_names(user, group_names):
     return all(name in user_group_names for name in group_names)
 
 
+@normalize_group_input
 def user_in_any_group_names(user, group_names):
     if not group_names:
         return True
     return user.groups.filter(name__in=group_names).exists()
 
 
+@normalize_group_input
 def user_in_all_group_types(user, group_types):
     if not group_types:
         return True
@@ -37,6 +44,7 @@ def user_in_all_group_types(user, group_types):
     return all(gt in user_group_types for gt in group_types)
 
 
+@normalize_group_input
 def user_in_any_group_types(user, group_types):
     if not group_types:
         return True
@@ -77,22 +85,14 @@ class GroupRequiredMixin(UserPassesTestMixin):
 
     def get_group_type(self):
         if hasattr(self, "group_type") and self.group_type is not None:
-            return (
-                self.group_type
-                if isinstance(self.group_type, (list, tuple, set))
-                else [self.group_type]
-            )
+            return normalize_groups(self.group_type)
         return []
 
     @property
     def normalized_group_names(self):
         if self.group_name is None:
             return []
-        return (
-            self.group_name
-            if isinstance(self.group_name, (list, tuple, set))
-            else [self.group_name]
-        )
+        return normalize_groups(self.group_name)
 
     def test_func(self, *args, **kwargs):
         user = self.request.user
