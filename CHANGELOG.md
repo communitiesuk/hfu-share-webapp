@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.36.0](https://github.com/communitiesuk/hfu-share-webapp/compare/2.35.0...2.36.0) (2026-12-03)
+
+
+### Features
+
+* HFURB-3184 add fix guests on closed ars script [migration] ([#383](https://github.com/communitiesuk/hfu-share-webapp/issues/383)) ([0ae8b11](https://github.com/communitiesuk/hfu-share-webapp/commit/0ae8b11651f9fcfed2a67ecd9e97e3c5714b36d8))
+
+
+### Bug Fixes
+
+* HFURB-4039 redirect to the select page if no data on confirm details page ([#387](https://github.com/communitiesuk/hfu-share-webapp/issues/387)) ([7575198](https://github.com/communitiesuk/hfu-share-webapp/commit/75751984a7a33acb582920e44df16c2c00858eb7))
+* HFURB-4404 prevent errors on age checks when age is none ([#384](https://github.com/communitiesuk/hfu-share-webapp/issues/384)) ([c3b78dd](https://github.com/communitiesuk/hfu-share-webapp/commit/c3b78dd540affcaca0aadde3786165b4526d26bd))
+
 ## [2.35.0](https://github.com/communitiesuk/hfu-share-webapp/compare/2.34.0...2.35.0) (2026-12-01)
 
 
