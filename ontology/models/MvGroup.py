@@ -98,14 +98,22 @@ class MvGroup(models.Model):
         super(MvGroup, self).save(*args, **kwargs)
 
     def _min_age(self, guests) -> int | None:
-        return min((person.age for person in guests), default=None)
+        return min(
+            (person.age for person in guests if person.age is not None), default=None
+        )
 
     def _max_age(self, guests) -> int | None:
-        return max((person.age for person in guests), default=None)
+        return max(
+            (person.age for person in guests if person.age is not None), default=None
+        )
 
     def _primary_contact(self, guests):
         # primary contact is oldest
-        return max(guests, key=lambda person: person.age, default=None)
+        return max(
+            guests,
+            key=lambda person: person.age if person.age is not None else -1,
+            default=None,
+        )
 
     def is_primary_contact(self, person: MvPerson) -> bool:
         from ontology.models import MvPerson
