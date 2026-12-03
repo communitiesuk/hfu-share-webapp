@@ -12,25 +12,25 @@ class TestNormalizeGroups(BaseSimpleTestCase):
 
     def test_returns_list_when_single_input(self):
         self.assertEqual(
-            normalize_groups(normalize_groups(GroupType.LOCAL_AUTHORITY)),
+            normalize_groups(GroupType.LOCAL_AUTHORITY),
             [GroupType.LOCAL_AUTHORITY],
         )
 
     def test_returns_list_when_list_input(self):
         self.assertEqual(
-            normalize_groups(normalize_groups([GroupType.LOCAL_AUTHORITY])),
+            normalize_groups([GroupType.LOCAL_AUTHORITY]),
             [GroupType.LOCAL_AUTHORITY],
         )
 
     def test_returns_set_when_set_input(self):
         self.assertEqual(
-            normalize_groups(normalize_groups({GroupType.LOCAL_AUTHORITY})),
+            normalize_groups({GroupType.LOCAL_AUTHORITY}),
             {GroupType.LOCAL_AUTHORITY},
         )
 
     def test_returns_tuple_when_tuple_input(self):
         self.assertEqual(
-            normalize_groups(normalize_groups((GroupType.LOCAL_AUTHORITY,))),
+            normalize_groups((GroupType.LOCAL_AUTHORITY,)),
             (GroupType.LOCAL_AUTHORITY,),
         )
 
