@@ -23,6 +23,7 @@ from django_tables2 import LazyPaginator
 
 from accounts.enums import GroupType
 from accounts.mixins import GroupRequiredMixin, user_in_any_group_types
+from accounts.utils import normalize_groups
 from case_management.settings import FILE_DOWNLOAD_S3_BUCKET_NAME
 from deduplication.models import (
     AccommodationDuplicateGroup,
@@ -328,13 +329,15 @@ class UserActionsMixin(UserUtilitiesMixin):
         return ctx
 
     def user_action_allowed(self, group_types=None, mode=ALLOW):
-        request = getattr(self, "request", None)
-        if request is None:
+        if (request := getattr(self, "request", None)) is None:
+            return True
+
+        if not (normalized_group_types := normalize_groups(group_types)):
             return True
 
         in_group = user_in_any_group_types(
             request.user,
-            group_types,
+            normalized_group_types,
         )
 
         return in_group if mode == self.ALLOW else not in_group
