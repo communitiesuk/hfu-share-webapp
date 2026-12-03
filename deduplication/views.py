@@ -2213,7 +2213,26 @@ class SelectAndViewRecordsFormWizard(
     def get(self, request, *args, **kwargs):
         if "reset" in request.GET:
             self.storage.reset()
+        if response := self.redirect_to_select_records_if_missing(kwargs.get("step")):
+            return response
         return super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        if response := self.redirect_to_select_records_if_missing(kwargs.get("step")):
+            return response
+        return super().post(request, *args, **kwargs)
+
+    def redirect_to_select_records_if_missing(self, step):
+        if (
+            step
+            and step != SelectAndReviewRecordsStep.SELECT_RECORD
+            and self.storage.get_step_data(SelectAndReviewRecordsStep.SELECT_RECORD)
+            is None
+        ):
+            self.storage.reset()
+            self.storage.current_step = self.steps.first
+            return redirect(self.get_step_url(SelectAndReviewRecordsStep.SELECT_RECORD))
+        return None
 
     def get_select_records_step_view(self):
         raise NotImplementedError(

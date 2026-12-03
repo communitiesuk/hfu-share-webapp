@@ -143,6 +143,37 @@ class DeduplicationSponsorSelectedViewTests(TestSessionTokenMixin, BaseTestCase)
             "/deduplication/sponsors/select-correct-details/",
         )
 
+    def test_redirects_to_select_records_when_selection_is_missing_on_get(self):
+        self.client.force_login(get_admin_user())
+
+        response = self.client.get(
+            reverse(
+                "deduplication:sponsors:select-and-review-records-manual-step",
+                kwargs={"step": SelectAndReviewRecordsStep.SELECT_CORRECT_DETAILS},
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/deduplication/sponsors/select-record/")
+
+    def test_redirects_to_select_records_when_selection_is_missing_on_post(self):
+        self.client.force_login(get_admin_user())
+
+        response = self.client.post(
+            reverse(
+                "deduplication:sponsors:select-and-review-records-manual-step",
+                kwargs={"step": SelectAndReviewRecordsStep.SELECT_CORRECT_DETAILS},
+            ),
+            {
+                "SelectAndReviewRecordsFormWizard-current_step": (
+                    SelectAndReviewRecordsStep.SELECT_CORRECT_DETAILS,
+                ),
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, "/deduplication/sponsors/select-record/")
+
     def test_renders_select_correct_details_view_with_correct_layout(self):
         user = get_admin_user()
         self.client.force_login(user)
