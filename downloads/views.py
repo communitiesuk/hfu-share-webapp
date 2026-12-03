@@ -18,6 +18,7 @@ from downloads.forms import (
 from downloads.helpers import (
     build_csv_header,
     build_csv_row,
+    build_csv_row_plan,
     determine_redacted_fields,
 )
 from downloads.utils import (
@@ -103,6 +104,9 @@ class DownloadsPage(SectionHeadingMixin, PermissionsMixin, FormView):
             # Build the CSV header
             field_names = build_csv_header(export_model, download_type)
 
+            # Build plan for rendering each row
+            row_plan = build_csv_row_plan(export_model, field_names)
+
             # Yield header
             writer.writerow(field_names)
             chunk = buffer.getvalue().encode("utf-8")
@@ -141,7 +145,7 @@ class DownloadsPage(SectionHeadingMixin, PermissionsMixin, FormView):
                         model_object, ltla_names, utla_names
                     )
 
-                row = build_csv_row(model_object, field_names, redacted_fields)
+                row = build_csv_row(model_object, row_plan, redacted_fields)
 
                 if download_type == DownloadType.ALL and user_la_only:
                     row_str = "".join(row)
