@@ -169,11 +169,11 @@ def create_guest_moved_interaction(
     accommodation_request: MvAccommodationRequest, notes: str
 ) -> None:
     MvInteraction.create_interaction(
-        interaction_contact=MvInteraction.InteractionContact.GUEST_MOVED,
-        interaction_type=MvInteraction.InteractionContact.GUEST_MOVED,
+        interaction_contact=MvInteraction.InteractionContact.GUEST_RECORD_MOVED,
+        interaction_type=MvInteraction.InteractionContact.GUEST_RECORD_MOVED,
         linked_accommodation_request=accommodation_request,
         created_by=None,
-        title=MvInteraction.InteractionContact.GUEST_MOVED,
+        title=MvInteraction.InteractionContact.GUEST_RECORD_MOVED,
         interaction_notes=notes,
     )
 

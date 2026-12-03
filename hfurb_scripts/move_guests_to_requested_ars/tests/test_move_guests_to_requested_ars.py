@@ -278,8 +278,8 @@ class TestMovesGuest(MoveGuestsToRequestedArsTestCase):
         current_interaction = MvInteraction.objects.get(
             linked_accommodation_request=self.current
         )
-        self.assertEqual("Guest moved", current_interaction.title)
-        self.assertEqual("Guest moved", current_interaction.interaction_contact)
+        self.assertEqual("Guest record moved", current_interaction.title)
+        self.assertEqual("Guest record moved", current_interaction.interaction_contact)
         self.assertIsNone(current_interaction.created_by)
         self.assertEqual(
             "Moving Guest was moved to target-ar.",
@@ -289,7 +289,7 @@ class TestMovesGuest(MoveGuestsToRequestedArsTestCase):
         target_interaction = MvInteraction.objects.get(
             linked_accommodation_request=self.target
         )
-        self.assertEqual("Guest moved", target_interaction.title)
+        self.assertEqual("Guest record moved", target_interaction.title)
         self.assertEqual(
             "Moving Guest was moved to this accommodation request from current-ar.",
             target_interaction.interaction_notes,
