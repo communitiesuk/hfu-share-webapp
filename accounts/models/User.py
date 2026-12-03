@@ -5,6 +5,7 @@ from django.db.models.functions import Concat
 from django.utils.translation import gettext_lazy as _
 
 from accounts.enums import GroupType
+from accounts.utils import normalize_group_input
 
 
 class UserQuerySet(models.QuerySet):
@@ -72,9 +73,8 @@ class User(AbstractUser):
             group_types.add(GroupType.LOCAL_AUTHORITY)
         return group_types
 
+    @normalize_group_input
     def is_in_group_types(self, group_types) -> bool:
-        if not isinstance(group_types, (list, tuple, set)):
-            group_types = [group_types]
         return bool(self.get_group_types() & set(group_types))
 
     def get_initials(self) -> str:

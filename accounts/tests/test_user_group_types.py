@@ -43,3 +43,9 @@ class UserGroupTypesTestCase(BaseTestCase):
 
         self.assertTrue(user.is_in_group_types([GroupType.LOCAL_AUTHORITY]))
         self.assertFalse(user.is_in_group_types([GroupType.MHCLG]))
+
+    def test_is_in_group_types_allows_non_iterable_values(self):
+        user = self._user_with_type(GroupType.LOCAL_AUTHORITY_BROWSER_TEST)
+
+        self.assertTrue(user.is_in_group_types(GroupType.LOCAL_AUTHORITY))
+        self.assertFalse(user.is_in_group_types(GroupType.MHCLG))
