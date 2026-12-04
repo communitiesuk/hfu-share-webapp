@@ -21,7 +21,6 @@ from webapp.layout import Link
 from webapp.mixins import (
     FilterPanelMixin,
     PageTitleMixin,
-    PaginatorClassMixin,
     PIISafeRecordNameMixin,
     SectionHeadingMixin,
     UserActionsMixin,
@@ -80,7 +79,6 @@ class GroupListView(
     SectionHeadingMixin,
     AdminAccessRequiredMixin,
     SingleTableMixin,
-    PaginatorClassMixin,
     FilterView,
 ):
     model = GroupProxy

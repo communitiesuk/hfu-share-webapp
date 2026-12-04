@@ -62,7 +62,6 @@ from webapp.mixins import (
     FilterPanelMixin,
     GroupRequiredMixin,
     PageTitleMixin,
-    PaginatorClassMixin,
     PermissionsMixin,
     PIISafeRecordNameMixin,
     SectionHeadingMixin,
@@ -585,7 +584,6 @@ class EscalatedChecksView(
     UserActionsMixin,
     GroupRequiredMixin,
     SingleTableMixin,
-    PaginatorClassMixin,
     FilterView,
 ):
     group_type = [GroupType.HOME_OFFICE, GroupType.MHCLG, GroupType.DEV]
