@@ -30,7 +30,6 @@ from webapp.constants import ACCESS_REQUEST_SEARCH_FIELDS, APP_TABLE_TD_CLASSES
 from webapp.mixins import (
     FilterPanelMixin,
     PageTitleMixin,
-    PaginatorClassMixin,
     PIISafeRecordNameMixin,
     SectionHeadingMixin,
     UserActionsMixin,
@@ -180,7 +179,6 @@ class AccessRequestsListView(
     SectionHeadingMixin,
     AdminAccessRequiredMixin,
     SingleTableMixin,
-    PaginatorClassMixin,
     FilterView,
 ):
     model = AccessRequest

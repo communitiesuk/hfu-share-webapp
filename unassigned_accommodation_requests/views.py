@@ -40,7 +40,6 @@ from webapp.constants import (
 )
 from webapp.mixins import (
     FilterPanelMixin,
-    PaginatorClassMixin,
     PermissionsMixin,
     PIISafeRecordNameMixin,
     SectionHeadingMixin,
@@ -196,7 +195,6 @@ class UnassignedAccommodationRequestsListView(
     SectionHeadingMixin,
     PermissionsMixin,
     SingleTableMixin,
-    PaginatorClassMixin,
     FilterView,
 ):
     group_type = UNASSIGNED_ACCOMMODATION_REQUESTS_ALLOWED_GROUP_TYPES

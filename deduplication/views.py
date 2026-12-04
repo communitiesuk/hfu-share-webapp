@@ -67,7 +67,6 @@ from webapp.constants import (
 )
 from webapp.mixins import (
     FilterPanelMixin,
-    PaginatorClassMixin,
     PermissionsMixin,
     SectionHeadingMixin,
     TableHeadingMixin,
@@ -456,7 +455,7 @@ class ManualSponsorDeduplicationTable(dj_tables.Table):
 
 
 class SelectAndReviewRecordsSponsorListStepView(
-    PermissionsMixin, SingleTableMixin, PaginatorClassMixin, FilterView
+    PermissionsMixin, SingleTableMixin, FilterView
 ):
     model = MvVolunteer
     table_class = ManualSponsorDeduplicationTable
@@ -735,7 +734,7 @@ class ManualGuestDeduplicationTable(dj_tables.Table):
 
 
 class SelectAndReviewRecordsGuestListStepView(
-    PermissionsMixin, SingleTableMixin, PaginatorClassMixin, FilterView
+    PermissionsMixin, SingleTableMixin, FilterView
 ):
     model = MvPerson
     table_class = ManualGuestDeduplicationTable
@@ -878,7 +877,7 @@ class ManualAccommodationDeduplicationTable(dj_tables.Table, TableRendererMixin)
 
 
 class SelectAndReviewRecordsAccommodationListStepView(
-    PermissionsMixin, SingleTableMixin, PaginatorClassMixin, FilterView
+    PermissionsMixin, SingleTableMixin, FilterView
 ):
     model = MvAccommodation
     table_class = ManualAccommodationDeduplicationTable

@@ -40,7 +40,6 @@ from webapp.mixins import (
     InteractionTimelineEventsMixin,
     IsDuplicateMixin,
     PageTitleMixin,
-    PaginatorClassMixin,
     PermissionsMixin,
     PIISafeRecordNameMixin,
     SectionHeadingMixin,
@@ -154,7 +153,6 @@ class AccommodationsListView(
     SectionHeadingMixin,
     PermissionsMixin,
     SingleTableMixin,
-    PaginatorClassMixin,
     FilterView,
 ):
     group_type = [
