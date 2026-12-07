@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.36.1](https://github.com/communitiesuk/hfu-share-webapp/compare/2.36.0...2.36.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* Upgrade Django to 5.2.20 ([#392](https://github.com/communitiesuk/hfu-share-webapp/issues/392)) ([79c907e](https://github.com/communitiesuk/hfu-share-webapp/commit/79c907ef491431118b127e7ab352e5e7570c1ce6))
+
 ## [2.36.0](https://github.com/communitiesuk/hfu-share-webapp/compare/2.35.0...2.36.0) (2026-12-03)
 
 
