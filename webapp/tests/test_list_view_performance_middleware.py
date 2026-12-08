@@ -335,7 +335,7 @@ class ListViewPerformanceMiddlewareTests(BaseTestCase):
         attributes = self._list_request_attributes(mocks)
         self.assertEqual(attributes["visibility_scope"], "da_restricted")
 
-    def test_user_with_la_and_da_groups_has_mixed_restricted_scope(self):
+    def test_user_with_la_and_da_groups_has_da_restricted_scope(self):
         user = get_la_user()
         da_user = get_da_user()
         user.groups.add(*da_user.groups.all())
@@ -344,7 +344,7 @@ class ListViewPerformanceMiddlewareTests(BaseTestCase):
         self._run(self._request(user=user))
 
         attributes = self._list_request_attributes(mocks)
-        self.assertEqual(attributes["visibility_scope"], "mixed_restricted")
+        self.assertEqual(attributes["visibility_scope"], "da_restricted")
 
     def test_privileged_group_takes_precedence_over_restricted_group(self):
         user = get_da_user()

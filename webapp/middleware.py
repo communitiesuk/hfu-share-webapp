@@ -359,26 +359,17 @@ class ListViewPerformanceMiddleware:
         }:
             return "unrestricted"
 
-        has_la_scope = bool(
-            group_types
-            & {
-                GroupType.LOCAL_AUTHORITY,
-                GroupType.LOCAL_AUTHORITY_EARLY_ADOPTERS,
-                GroupType.LOCAL_AUTHORITY_BROWSER_TEST,
-            }
-        )
-        has_da_scope = bool(
-            group_types
-            & {
-                GroupType.DEVOLVED_ADMINISTRATION,
-                GroupType.DEVOLVED_ADMINISTRATION_EARLY_ADOPTERS,
-            }
-        )
-
-        if has_la_scope and has_da_scope:
-            return "mixed_restricted"
-        if has_la_scope:
-            return "la_restricted"
-        if has_da_scope:
+        if group_types & {
+            GroupType.DEVOLVED_ADMINISTRATION,
+            GroupType.DEVOLVED_ADMINISTRATION_EARLY_ADOPTERS,
+        }:
             return "da_restricted"
+
+        if group_types & {
+            GroupType.LOCAL_AUTHORITY,
+            GroupType.LOCAL_AUTHORITY_EARLY_ADOPTERS,
+            GroupType.LOCAL_AUTHORITY_BROWSER_TEST,
+        }:
+            return "la_restricted"
+
         return "other_restricted"
