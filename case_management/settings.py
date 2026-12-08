@@ -61,6 +61,9 @@ GOOGLE_ANALYTICS_ENABLED = os.environ.get("GOOGLE_ANALYTICS_ENABLED", "Enabled")
 SENTRY_ENABLED = os.environ.get("SENTRY_ENABLED", "True") == "True"
 SENTRY_LOGS_ENABLED = os.environ.get("SENTRY_LOGS_ENABLED", "True") == "True"
 SENTRY_CSP_REPORT_URI = os.environ.get("SENTRY_CSP_REPORT_URI", "/csp-report/")
+SLOW_REQUEST_THRESHOLD_SECONDS = float(
+    os.environ.get("SLOW_REQUEST_THRESHOLD_SECONDS", "2")
+)
 
 # Feature flag to emit verbose structured Sentry logs for deduplication
 ENHANCED_DEDUPLICATION_LOGGING = (
@@ -123,6 +126,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "webapp.middleware.GoogleAnalyticsMiddleware",
     "webapp.middleware.RequestTimeMiddleware",
+    "webapp.middleware.ListViewPerformanceMiddleware",
 ]
 if ENTRA_ID_ENABLED:
     MIDDLEWARE += [

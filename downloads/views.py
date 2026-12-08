@@ -20,11 +20,6 @@ from downloads.helpers import (
     build_csv_row,
     determine_redacted_fields,
 )
-from downloads.utils import (
-    get_duration_bucket,
-    get_file_size_bucket,
-    get_row_count_bucket,
-)
 from ontology.mixins import get_las_for_user
 from ontology.models import (
     ExportToolObject,
@@ -33,6 +28,11 @@ from ontology.models import (
     MvVolunteer,
     SponsorshipCertificationForm,
     VisaApplication,
+)
+from webapp.metrics import (
+    get_duration_bucket,
+    get_file_size_bucket,
+    get_row_count_bucket,
 )
 from webapp.mixins import PermissionsMixin, SectionHeadingMixin
 

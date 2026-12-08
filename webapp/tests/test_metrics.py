@@ -1,9 +1,44 @@
-from downloads.utils import (
+from test_utils.base import BaseSimpleTestCase
+from webapp.metrics import (
     get_duration_bucket,
     get_file_size_bucket,
+    get_page_number_bucket,
     get_row_count_bucket,
+    get_token_count_bucket,
 )
-from test_utils.base import BaseSimpleTestCase
+
+
+class GetTokenCountBucketTests(BaseSimpleTestCase):
+    def test_token_count_buckets(self):
+        test_cases = [
+            (0, "0"),
+            (1, "1"),
+            (2, "2"),
+            (3, "3"),
+            (4, "4+"),
+            (10, "4+"),
+        ]
+
+        for count, expected in test_cases:
+            with self.subTest(count=count):
+                self.assertEqual(get_token_count_bucket(count), expected)
+
+
+class GetPageNumberBucketTests(BaseSimpleTestCase):
+    def test_page_number_buckets(self):
+        test_cases = [
+            (1, "1"),
+            (2, "2-5"),
+            (5, "2-5"),
+            (6, "6-10"),
+            (10, "6-10"),
+            (11, "11+"),
+            (100, "11+"),
+        ]
+
+        for page_number, expected in test_cases:
+            with self.subTest(page_number=page_number):
+                self.assertEqual(get_page_number_bucket(page_number), expected)
 
 
 class GetDurationBucketTests(BaseSimpleTestCase):
