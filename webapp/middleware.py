@@ -196,8 +196,12 @@ class ListViewPerformanceMiddleware:
         return response
 
     def process_view(self, request, view_func, view_args, view_kwargs):
-        request._is_filter_view = self._is_filter_view(view_func)
-        request._filter_names = self._filter_names(request, view_func)
+        request._is_filter_view = settings.SENTRY_ENABLED and self._is_filter_view(
+            view_func
+        )
+        request._filter_names = settings.SENTRY_ENABLED and self._filter_names(
+            request, view_func
+        )
 
         return None
 
