@@ -43,7 +43,14 @@ class ListViewPerformanceMiddlewareTests(BaseTestCase):
     def _run(self, request, response=None, get_response=None):
         response = response if response is not None else HttpResponse("ok")
         get_response = get_response or (lambda _request: response)
-        return ListViewPerformanceMiddleware(get_response)(request)
+        middleware = ListViewPerformanceMiddleware(get_response)
+        view_func = getattr(
+            getattr(request, "resolver_match", None),
+            "func",
+            None,
+        )
+        middleware.process_view(request, view_func, (), {})
+        return middleware(request)
 
     def _patch_emit(self, perf_counter=(0.0, 0.25)):
         """Start the Sentry/timer patches and return the mocks."""
