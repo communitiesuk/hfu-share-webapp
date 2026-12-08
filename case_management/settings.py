@@ -62,7 +62,7 @@ SENTRY_ENABLED = os.environ.get("SENTRY_ENABLED", "True") == "True"
 SENTRY_LOGS_ENABLED = os.environ.get("SENTRY_LOGS_ENABLED", "True") == "True"
 SENTRY_CSP_REPORT_URI = os.environ.get("SENTRY_CSP_REPORT_URI", "/csp-report/")
 SLOW_REQUEST_THRESHOLD_SECONDS = float(
-    os.environ.get("SLOW_REQUEST_THRESHOLD_SECONDS", "3")
+    os.environ.get("SLOW_REQUEST_THRESHOLD_SECONDS", "2")
 )
 
 # Feature flag to emit verbose structured Sentry logs for deduplication
