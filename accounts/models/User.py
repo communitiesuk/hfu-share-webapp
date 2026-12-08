@@ -1,11 +1,19 @@
+import logging
+
+from auditlog.signals import post_log
 from django.contrib.auth.models import AbstractUser, UserManager
 from django.db import models
 from django.db.models import Case, Q, Value, When
 from django.db.models.functions import Concat
+from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
 from accounts.enums import GroupType
 from accounts.utils import normalize_group_input
+from case_management.settings import ADMIN_USER_CREATED_EMAIL_TEMPLATE
+from webapp.notify import send_email
+
+logger = logging.getLogger(__name__)
 
 
 class UserQuerySet(models.QuerySet):
@@ -95,3 +103,47 @@ class User(AbstractUser):
         constraints = [
             models.UniqueConstraint(name="entra_id", fields=["entra_oid", "entra_tid"])
         ]
+
+
+def get_superuser_emails_excluding_new_user(username: str) -> list[str]:
+    superusers = User.objects.filter(is_superuser=True).exclude(username=username)
+    if superusers.count() == 0:
+        # Detect if the new user has removed all the other superusers
+        raise Exception(
+            "No existing superuser accounts found when "
+            "alerting on new superuser permissions. Investigate immediately"
+        )
+
+    return [su.email for su in superusers]
+
+
+@receiver(post_log, sender=User)
+def check_for_staff_permissions_change(sender, **kwargs):
+    """
+    Notify HfU admins if an audit log is created following
+    granting a user admin permissions
+    """
+    instance = kwargs.pop("instance", None)
+    changes = kwargs.pop("changes", None)
+    if not (instance or changes):
+        return
+
+    # check if there is a permissions change
+    changes_to_alert_on = [
+        ("None", "True"),
+        ("False", "True"),
+    ]
+    changed_to_staff = changes.get("is_staff") in changes_to_alert_on
+    changed_to_superuser = changes.get("is_superuser") in changes_to_alert_on
+
+    if changed_to_staff or changed_to_superuser:
+        logger.info("User has been made an admin: %s", instance.username)
+
+        superuser_emails = get_superuser_emails_excluding_new_user(instance.username)
+        for email in superuser_emails:
+            send_email(
+                email,
+                ADMIN_USER_CREATED_EMAIL_TEMPLATE,
+                {"username": instance.username},
+            )
+            logger.info("Email has been sent to existing superusers for review.")
