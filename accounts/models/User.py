@@ -108,10 +108,12 @@ class User(AbstractUser):
 def get_superuser_emails_excluding_new_user(username: str) -> list[str]:
     superusers = User.objects.filter(is_superuser=True).exclude(username=username)
     if superusers.count() == 0:
-        # Detect if the new user has removed all the other superusers
+        # Throw an error if the new user has removed all the other superusers
+        # to ensure we are still alerted if there's no-one to email
         raise Exception(
             "No existing superuser accounts found when "
-            "alerting on new superuser permissions. Investigate immediately"
+            "alerting on new staff/superuser permissions. "
+            "Please investigate immediately."
         )
 
     return [su.email for su in superusers]

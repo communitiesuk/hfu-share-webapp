@@ -9,8 +9,8 @@ from test_utils.base import BaseTestCase
 class GetSuperuserEmailListTestCase(BaseTestCase):
     @patch("accounts.models.User.send_email")
     def test_get_superuser_emails_excludes_given_username(self, send_email):
-        # Patch the existing superuser check during the creation of the initial
-        # superuser
+        # Patch the existing superuser check temporarily during the
+        # creation of the initial superuser
         with patch(
             "accounts.models.User.get_superuser_emails_excluding_new_user"
         ) as su_emails:
@@ -29,6 +29,22 @@ class GetSuperuserEmailListTestCase(BaseTestCase):
         email_list = get_superuser_emails_excluding_new_user("new_superuser_user")
 
         self.assertEqual(email_list, ["superuser@example.com"])
+
+    def test_superuser_check_throws_error_if_noone_to_email(self):
+        with self.assertRaises(Exception) as exc:
+            existing_user = User(
+                username="new_superuser_user",
+                email="superuser@example.com",
+            )
+            existing_user.is_superuser = True
+            existing_user.save()
+
+        self.assertEqual(
+            exc.exception.args[0],
+            "No existing superuser accounts found when "
+            "alerting on new staff/superuser permissions. "
+            "Please investigate immediately.",
+        )
 
 
 class CheckStaffPermissionsChangeTestCase(BaseTestCase):
