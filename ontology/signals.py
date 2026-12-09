@@ -72,7 +72,7 @@ def update_ar_checks_status_for_ar_ids(ar_ids, author=None, devcheck_instance=No
         else "N/A"
     )
 
-    loop_start_time = time.time_ns()
+    loop_start_time = time.perf_counter_ns()
     logger.info(
         (
             "Started update_ar_checks_status_for_ar_ids looping for "
@@ -84,7 +84,7 @@ def update_ar_checks_status_for_ar_ids(ar_ids, author=None, devcheck_instance=No
     )
 
     for ar in accommodation_requests_to_update:
-        start_time = time.time_ns()
+        start_time = time.perf_counter_ns()
         logger.info(
             (
                 "Started calling determine_checks_status_from_linked_objects for "
@@ -97,7 +97,7 @@ def update_ar_checks_status_for_ar_ids(ar_ids, author=None, devcheck_instance=No
 
         new_status = ar.determine_checks_status_from_linked_objects()
 
-        processing_time = time.time_ns() - start_time
+        processing_time = time.perf_counter_ns() - start_time
 
         logger.info(
             (
@@ -113,7 +113,7 @@ def update_ar_checks_status_for_ar_ids(ar_ids, author=None, devcheck_instance=No
         if ar.checks_status != new_status:
             ar.update_checks_status(new_status, author)
 
-    loop_processing_time = time.time_ns() - loop_start_time
+    loop_processing_time = time.perf_counter_ns() - loop_start_time
 
     logger.info(
         (
