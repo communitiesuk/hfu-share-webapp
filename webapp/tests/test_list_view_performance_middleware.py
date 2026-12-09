@@ -56,7 +56,7 @@ class ListViewPerformanceMiddlewareTests(BaseTestCase):
         """Start the Sentry/timer patches and return the mocks."""
         patchers = {
             "perf": patch(
-                "webapp.middleware.time.perf_counter",
+                "webapp.middleware.time_perf_counter",
                 side_effect=list(perf_counter),
             ),
             "dist": patch("webapp.middleware.sentry_sdk.metrics.distribution"),
@@ -301,7 +301,7 @@ class ListViewPerformanceMiddlewareTests(BaseTestCase):
     def test_emission_failure_never_raises(self):
         response = HttpResponse("ok")
         with (
-            patch("webapp.middleware.time.perf_counter", side_effect=[0.0, 0.25]),
+            patch("webapp.middleware.time_perf_counter", side_effect=[0.0, 0.25]),
             patch(
                 "webapp.middleware.sentry_sdk.metrics.count",
                 side_effect=RuntimeError("boom"),

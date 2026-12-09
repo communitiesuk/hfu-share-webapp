@@ -1261,7 +1261,7 @@ class DownloadsViewAllDataTestCase(TestSessionTokenMixin, BaseTestCase):
         self.assertTrue(bromley_accommodation_seen)
         self.assertEqual(num_rows, 2)
 
-    @patch("downloads.views.time.perf_counter", side_effect=[0, 2])
+    @patch("downloads.views.time_perf_counter", side_effect=[0, 2])
     @patch("downloads.views.sentry_sdk.metrics.distribution")
     @patch("downloads.views.sentry_sdk.metrics.count")
     def test_all_data_download_sends_sentry_metric(

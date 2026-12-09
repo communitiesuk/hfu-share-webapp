@@ -2,6 +2,7 @@ import logging
 import time
 import uuid
 from dataclasses import dataclass
+from time import perf_counter as time_perf_counter
 
 from django.db import connection
 from django.http import Http404, HttpRequest, HttpResponse
@@ -170,11 +171,11 @@ class ListViewPerformanceMiddleware:
         stats = ListViewStats()
 
         def collector(execute, sql, params, many, context):
-            start = time.perf_counter()
+            start = time_perf_counter()
             try:
                 return execute(sql, params, many, context)
             finally:
-                elapsed = time.perf_counter() - start
+                elapsed = time_perf_counter() - start
                 stats.query_count += 1
                 stats.db_seconds += elapsed
                 stats.slowest_query_seconds = max(
@@ -182,10 +183,10 @@ class ListViewPerformanceMiddleware:
                     elapsed,
                 )
 
-        wall_start = time.perf_counter()
+        wall_start = time_perf_counter()
         with connection.execute_wrapper(collector):
             response = self.get_response(request)
-        wall_seconds = time.perf_counter() - wall_start
+        wall_seconds = time_perf_counter() - wall_start
 
         try:
             if getattr(request, "_is_filter_view", False):

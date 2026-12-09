@@ -146,7 +146,7 @@ class AccommodationRequestListViewTestCase(
 
         with (
             patch("webapp.middleware.settings.SENTRY_ENABLED", True),
-            patch("webapp.middleware.time.perf_counter", return_value=0),
+            patch("webapp.middleware.time_perf_counter", return_value=0),
             patch("webapp.middleware.sentry_sdk.metrics.count") as mock_count,
             patch("webapp.middleware.sentry_sdk.metrics.distribution"),
         ):
