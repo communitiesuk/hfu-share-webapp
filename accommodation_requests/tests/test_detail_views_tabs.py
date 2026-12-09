@@ -67,8 +67,33 @@ class AccommodationRequestDetailViewsTabsTestCase(TestSessionTokenMixin, BaseTes
             )
 
         self.assertEqual(response.status_code, 200)
-        mock_count.assert_not_called()
-        mock_distribution.assert_not_called()
+
+        performance_count_metrics = [
+            "list_request",
+            "list_filter_used",
+        ]
+        performance_distribution_metrics = [
+            "list_request_duration",
+            "list_request_db_time",
+            "list_request_slowest_query",
+            "list_request_query_count",
+            "list_request_filter_count",
+        ]
+
+        self.assertEqual(
+            sum(
+                metric_call.args[0] in performance_count_metrics
+                for metric_call in mock_count.call_args_list
+            ),
+            0,
+        )
+        self.assertEqual(
+            sum(
+                metric_call.args[0] in performance_distribution_metrics
+                for metric_call in mock_distribution.call_args_list
+            ),
+            0,
+        )
 
     def test_on_each_view_all_tabs_render_for_admin_user(
         self,

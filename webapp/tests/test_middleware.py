@@ -1,4 +1,5 @@
 import http.client
+from types import SimpleNamespace
 from unittest.mock import call, patch
 
 from django.contrib.auth.models import AnonymousUser
@@ -236,7 +237,7 @@ class RequestTimeMiddlewareTests(BaseTestCase):
         res = HttpResponse("ok", status=200)
 
         with (
-            patch("webapp.middleware.time.time_ns", side_effect=[1_000, 1_250]),
+            patch("webapp.middleware.time_perf_counter_ns", side_effect=[1_000, 1_250]),
             patch("webapp.middleware.uuid.uuid4", return_value="abc123def456"),
             patch("webapp.middleware.logger") as mock_logger,
         ):
@@ -263,7 +264,7 @@ class RequestTimeMiddlewareTests(BaseTestCase):
         res = HttpResponse("ok", status=200)
 
         with (
-            patch("webapp.middleware.time.time_ns", side_effect=[1_000, 1_250]),
+            patch("webapp.middleware.time_perf_counter_ns", side_effect=[1_000, 1_250]),
             patch("webapp.middleware.uuid.uuid4", return_value="abc123def456"),
             patch("webapp.middleware.logger") as mock_logger,
         ):
@@ -290,7 +291,7 @@ class RequestTimeMiddlewareTests(BaseTestCase):
         res = HttpResponse("payload", status=204)
 
         with (
-            patch("webapp.middleware.time.time_ns", side_effect=[5, 10]),
+            patch("webapp.middleware.time_perf_counter_ns", side_effect=[5, 10]),
             patch("webapp.middleware.uuid.uuid4", return_value="abcdef123456"),
             patch("webapp.middleware.logger"),
         ):
@@ -307,7 +308,7 @@ class RequestTimeMiddlewareTests(BaseTestCase):
         res = HttpResponse("ok")
 
         with (
-            patch("webapp.middleware.time.time_ns", side_effect=[100, 200]),
+            patch("webapp.middleware.time_perf_counter_ns", side_effect=[100, 200]),
             patch("webapp.middleware.uuid.uuid4", return_value="cafebabe0000"),
             patch("webapp.middleware.logger") as mock_logger,
         ):
@@ -333,3 +334,84 @@ class RequestTimeMiddlewareTests(BaseTestCase):
         ]
         self.assertEqual(mock_logger.info.call_count, 2)
         mock_logger.info.assert_has_calls(expected_calls)
+
+    def test_sentry_metric_includes_resolved_route(self):
+        req = self.rf.get("/items/123")
+        req.user = AnonymousUser()
+        req.resolver_match = SimpleNamespace(route="items/<int:item_id>")
+        res = HttpResponse("ok", status=201)
+
+        with (
+            patch("webapp.middleware.settings.SENTRY_ENABLED", True),
+            patch("webapp.middleware.time_perf_counter_ns", side_effect=[1_000, 2_000]),
+            patch("webapp.middleware.uuid.uuid4", return_value="abc123def456"),
+            patch("webapp.middleware.logger"),
+            patch(
+                "webapp.middleware.record_distribution_metric"
+            ) as sentry_metrics_distribution,
+        ):
+            mw = self.Middleware(lambda r: res)
+            returned = mw(req)
+
+        self.assertIs(returned, res)
+        sentry_metrics_distribution.assert_called_once_with(
+            "request_duration",
+            1_000 / 1e6,
+            "millisecond",
+            attributes={
+                "method": "GET",
+                "route": "items/<int:item_id>",
+                "status": 201,
+            },
+        )
+
+    def test_sentry_metric_includes_unresolved_route(self):
+        req = self.rf.post("/items/123")
+        req.user = AnonymousUser()
+        req.resolver_match = None
+        res = HttpResponse("ok", status=201)
+
+        with (
+            patch("webapp.middleware.settings.SENTRY_ENABLED", True),
+            patch("webapp.middleware.time_perf_counter_ns", side_effect=[1_000, 2_000]),
+            patch("webapp.middleware.uuid.uuid4", return_value="abc123def456"),
+            patch("webapp.middleware.logger"),
+            patch(
+                "webapp.middleware.record_distribution_metric"
+            ) as sentry_metrics_distribution,
+        ):
+            mw = self.Middleware(lambda r: res)
+            returned = mw(req)
+
+        self.assertIs(returned, res)
+        sentry_metrics_distribution.assert_called_once_with(
+            "request_duration",
+            1_000 / 1e6,
+            "millisecond",
+            attributes={
+                "method": "POST",
+                "route": "unknown",
+                "status": 201,
+            },
+        )
+
+    def test_sentry_disabled_does_not_emit_metric(self):
+        req = self.rf.get("/ping")
+        req.user = AnonymousUser()
+        req.resolver_match = None
+        res = HttpResponse("ok", status=200)
+
+        with (
+            patch("webapp.middleware.settings.SENTRY_ENABLED", False),
+            patch("webapp.middleware.time_perf_counter_ns", side_effect=[1_000, 1_250]),
+            patch("webapp.middleware.uuid.uuid4", return_value="abc123def456"),
+            patch("webapp.middleware.logger"),
+            patch(
+                "webapp.middleware.record_distribution_metric"
+            ) as sentry_metrics_distribution,
+        ):
+            mw = self.Middleware(lambda r: res)
+            returned = mw(req)
+
+        self.assertIs(returned, res)
+        sentry_metrics_distribution.assert_not_called()
