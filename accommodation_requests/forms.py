@@ -26,7 +26,6 @@ from accommodation_requests.safeguarding_utils import (
 )
 from accounts.enums import GroupType
 from accounts.models import GroupInfo
-from case_management.settings import sentry_sdk
 from ontology.models import (
     CheckType,
     DevCheckV2,
@@ -40,6 +39,7 @@ from ontology.models.DevCheckV2 import validate_sponsor_dbs_passed_subtype
 from user_management.templatetags.access_request_extras import (
     render_name_label_from_group_info,
 )
+from webapp.enhanced_sentry_logging import record_count_metric
 from webapp.layout import Link
 from webapp.utils import normalize_empty_to_none
 from webapp.widgets import SearchableSelect
@@ -482,7 +482,7 @@ class AccommodationRequestUpdateSafeguardingChecksForm(forms.ModelForm):
         # Send Sentry metric for updated safeguarding check
         # Don't include check subtypes or failure reasons for now
         # All attributes are string types as user_id may be None
-        sentry_sdk.metrics.count(
+        record_count_metric(
             "safeguarding_check",
             1,
             attributes={

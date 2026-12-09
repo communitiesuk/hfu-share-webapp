@@ -89,10 +89,12 @@ class AuditLogTimelineMixinTest(BaseTestCase):
             },
         )
 
-        audit_log_count = LogEntry.objects.get_for_object(accommodation_request).count()
+        audit_record_count_metric = LogEntry.objects.get_for_object(
+            accommodation_request
+        ).count()
         timeline_events = self.view.get_timeline_events(accommodation_request)
 
-        self.assertEqual(audit_log_count, 2)
+        self.assertEqual(audit_record_count_metric, 2)
         self.assertEqual(len(timeline_events), 2)
 
         timeline_events.sort(key=lambda e: e.date)
@@ -269,10 +271,12 @@ class AuditLogTimelineMixinTest(BaseTestCase):
             user,
         )
 
-        audit_log_count = LogEntry.objects.get_for_object(accommodation_request).count()
+        audit_record_count_metric = LogEntry.objects.get_for_object(
+            accommodation_request
+        ).count()
         timeline_events = self.view.get_timeline_events(accommodation_request)
 
-        self.assertEqual(audit_log_count, 2)
+        self.assertEqual(audit_record_count_metric, 2)
         self.assertEqual(len(timeline_events), 2)
 
         timeline_events.sort(key=lambda e: e.date)

@@ -1578,7 +1578,7 @@ class AccommodationRequestUpdateSafeguardingChecksIntegrationTests(
             MvInteraction.InteractionContact.ACCOMMODATION_SUITABLE_CHECK,
         )
 
-    @patch("accommodation_requests.forms.sentry_sdk.metrics.count")
+    @patch("accommodation_requests.forms.record_count_metric")
     def test_safeguarding_check_creates_sentry_metric(self, sentry_metrics):
         self.client.post(
             self.url,

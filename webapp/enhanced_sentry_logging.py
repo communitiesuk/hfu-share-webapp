@@ -99,13 +99,13 @@ def record_operation_outcome(record_type: str):
             try:
                 result = method(self, *args, **kwargs)
             except Exception:
-                sentry_sdk.metrics.count(
+                record_count_metric(
                     f"{method.__name__}.failed",
                     1,
                     attributes={"record_type": record_type},
                 )
                 raise
-            sentry_sdk.metrics.count(
+            record_count_metric(
                 f"{method.__name__}.completed",
                 1,
                 attributes={"record_type": record_type},
@@ -115,3 +115,21 @@ def record_operation_outcome(record_type: str):
         return wrapper
 
     return decorator
+
+
+def record_count_metric(
+    name: str,
+    value: float,
+    unit: str | None = None,
+    attributes: dict[str, Any] | None = None,
+) -> None:
+    sentry_sdk.metrics.count(name, value, unit=unit, attributes=attributes)
+
+
+def record_distribution_metric(
+    name: str,
+    value: float,
+    unit: str | None = None,
+    attributes: dict[str, Any] | None = None,
+) -> None:
+    sentry_sdk.metrics.distribution(name, value, unit=unit, attributes=attributes)

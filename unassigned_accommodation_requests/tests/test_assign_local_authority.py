@@ -495,7 +495,7 @@ class AssignLocalAuthorityFormTestCase(TestSessionTokenMixin, BaseTestCase):
         )
         self.assertIsNone(response.context["form"].initial.get("region"))
 
-    @mock.patch("ontology.models.MvAccommodationRequest.sentry_sdk.metrics.count")
+    @mock.patch("ontology.models.MvAccommodationRequest.record_count_metric")
     def test_completing_the_form_sends_a_sentry_metric(self, sentry_metrics):
         user = get_mhclg_user()
         self.client.force_login(user)
