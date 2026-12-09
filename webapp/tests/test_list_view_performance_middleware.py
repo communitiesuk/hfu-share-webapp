@@ -59,8 +59,8 @@ class ListViewPerformanceMiddlewareTests(BaseTestCase):
                 "webapp.middleware.time_perf_counter",
                 side_effect=list(perf_counter),
             ),
-            "dist": patch("webapp.middleware.sentry_sdk.metrics.distribution"),
-            "count": patch("webapp.middleware.sentry_sdk.metrics.count"),
+            "dist": patch("webapp.middleware.record_distribution_metric"),
+            "count": patch("webapp.middleware.record_count_metric"),
             "log": patch("webapp.middleware.log_event"),
         }
         mocks = {name: patcher.start() for name, patcher in patchers.items()}
@@ -303,10 +303,10 @@ class ListViewPerformanceMiddlewareTests(BaseTestCase):
         with (
             patch("webapp.middleware.time_perf_counter", side_effect=[0.0, 0.25]),
             patch(
-                "webapp.middleware.sentry_sdk.metrics.count",
+                "webapp.middleware.record_count_metric",
                 side_effect=RuntimeError("boom"),
             ),
-            patch("webapp.middleware.sentry_sdk.metrics.distribution"),
+            patch("webapp.middleware.record_distribution_metric"),
             patch("webapp.middleware.log_event"),
             patch("webapp.middleware.logger") as mock_logger,
         ):
@@ -319,7 +319,7 @@ class ListViewPerformanceMiddlewareTests(BaseTestCase):
         response = HttpResponse("ok")
         with (
             patch("webapp.middleware.settings.SENTRY_ENABLED", False),
-            patch("webapp.middleware.sentry_sdk.metrics.count") as mock_count,
+            patch("webapp.middleware.record_count_metric") as mock_count,
             patch("webapp.middleware.log_event") as mock_log,
         ):
             returned = self._run(self._request(), response=response)

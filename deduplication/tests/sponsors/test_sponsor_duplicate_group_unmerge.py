@@ -361,7 +361,7 @@ class SponsorDuplicateGroupUndoDeduplicationTestCase(BaseTestCase):
             user=get_admin_user(),
         )
 
-        with patch("sentry_sdk.metrics.count") as count:
+        with patch("webapp.enhanced_sentry_logging.record_count_metric") as count:
             duplicate_group.undo_deduplication(user=get_admin_user())
 
         count.assert_called_once_with(

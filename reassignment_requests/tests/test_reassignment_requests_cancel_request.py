@@ -236,7 +236,7 @@ class ReassignmentRequestsCancelRequestTestCase(ReassignmentRequestsBaseTestCase
 
         self.assertEqual(response.status_code, http.client.OK)
 
-    @patch("reassignment_requests.views.sentry_sdk.metrics.count")
+    @patch("reassignment_requests.views.record_count_metric")
     def test_sentry_metric_sent_following_cancellation(self, sentry_metrics):
         self.user = get_la_user()
         self.client.force_login(self.user)

@@ -26,14 +26,18 @@ from django_tables2 import (
 
 from accounts.enums import GroupType
 from accounts.models import GroupInfo
-from case_management.settings import sentry_sdk
 from ontology.models import ReassignmentRequest
 from ontology.models.MvAccommodationRequest import MvAccommodationRequest
 from ontology.models.MvInteraction import MvInteraction
 from ontology.models.MvPerson import MvPerson
 from reassignment_requests.forms import CancelReassignmentRequestForm
 from webapp.constants import REASSIGNMENT_REQUEST_SEARCH_FIELDS
-from webapp.enhanced_sentry_logging import db_values, log_event, log_persistence_check
+from webapp.enhanced_sentry_logging import (
+    db_values,
+    log_event,
+    log_persistence_check,
+    record_count_metric,
+)
 from webapp.layout import Link
 from webapp.mixins import (
     FilterPanelMixin,
@@ -866,7 +870,7 @@ class ReassignmentRequestDetailView(
                 )
 
                 # Send Sentry metric for journey completion regardless of status
-                sentry_sdk.metrics.count(
+                record_count_metric(
                     "reassignment_request",
                     1,
                     attributes={
@@ -988,7 +992,7 @@ class CancelReassignmentRequestView(
         # Send Sentry metric for completed user journey (cancel action)
         # No information about whether the request is partial or not, so just
         # set to False for now
-        sentry_sdk.metrics.count(
+        record_count_metric(
             "reassignment_request",
             1,
             attributes={

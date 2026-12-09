@@ -1386,7 +1386,7 @@ class AccommodationDuplicateGroupDeduplicationTestCase(BaseTestCase):
         duplicate_group.accommodations.add(accommodation_two)
         duplicate_group.save()
 
-        with patch("sentry_sdk.metrics.count") as count:
+        with patch("webapp.enhanced_sentry_logging.record_count_metric") as count:
             duplicate_group.deduplicate(
                 principal_record_values={},
                 user=get_admin_user(),
@@ -1410,7 +1410,7 @@ class AccommodationDuplicateGroupDeduplicationTestCase(BaseTestCase):
             user=get_admin_user(),
         )
 
-        with patch("sentry_sdk.metrics.count") as count:
+        with patch("webapp.enhanced_sentry_logging.record_count_metric") as count:
             duplicate_group.undo_deduplication(user=get_admin_user())
 
         count.assert_called_once_with(

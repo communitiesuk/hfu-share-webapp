@@ -11,8 +11,11 @@ from django_filters.views import FilterView
 
 from accounts.enums import GroupType
 from case_management import settings
-from case_management.settings import sentry_sdk
-from webapp.enhanced_sentry_logging import log_event
+from webapp.enhanced_sentry_logging import (
+    log_event,
+    record_count_metric,
+    record_distribution_metric,
+)
 from webapp.metrics import (
     get_page_number_bucket,
     get_token_count_bucket,
@@ -282,39 +285,39 @@ class ListViewPerformanceMiddleware:
             "page_number_bucket": get_page_number_bucket(page_number),
         }
 
-        sentry_sdk.metrics.count("list_request", 1, attributes=attributes)
-        sentry_sdk.metrics.distribution(
+        record_count_metric("list_request", 1, attributes=attributes)
+        record_distribution_metric(
             "list_request_duration",
             duration_ms,
             unit="millisecond",
             attributes=attributes,
         )
-        sentry_sdk.metrics.distribution(
+        record_distribution_metric(
             "list_request_db_time",
             db_ms,
             unit="millisecond",
             attributes=attributes,
         )
-        sentry_sdk.metrics.distribution(
+        record_distribution_metric(
             "list_request_slowest_query",
             slowest_ms,
             unit="millisecond",
             attributes=attributes,
         )
-        sentry_sdk.metrics.distribution(
+        record_distribution_metric(
             "list_request_query_count",
             query_count,
             unit="none",
             attributes=attributes,
         )
-        sentry_sdk.metrics.distribution(
+        record_distribution_metric(
             "list_request_filter_count",
             len(filter_names),
             unit="none",
             attributes=attributes,
         )
         for filter_name in filter_names:
-            sentry_sdk.metrics.count(
+            record_count_metric(
                 "list_filter_used",
                 1,
                 attributes={"page": page, "filter": filter_name},

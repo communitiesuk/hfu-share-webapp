@@ -10,7 +10,6 @@ from django.views.generic.edit import FormView
 from sentry_sdk import logger as sentry_logger
 
 from accounts.enums import GroupType
-from case_management.settings import sentry_sdk
 from downloads.forms import (
     DownloadsTypeForm,
     DownloadType,
@@ -28,6 +27,10 @@ from ontology.models import (
     MvVolunteer,
     SponsorshipCertificationForm,
     VisaApplication,
+)
+from webapp.enhanced_sentry_logging import (
+    record_count_metric,
+    record_distribution_metric,
 )
 from webapp.metrics import (
     get_duration_bucket,
@@ -174,7 +177,7 @@ class DownloadsPage(SectionHeadingMixin, PermissionsMixin, FormView):
             duration = time_perf_counter() - start
 
             # Send metrics for completed download which helps us track timeouts
-            sentry_sdk.metrics.count(
+            record_count_metric(
                 "completed_csv_download",
                 1,
                 attributes={
@@ -190,21 +193,21 @@ class DownloadsPage(SectionHeadingMixin, PermissionsMixin, FormView):
                 "file_size_bucket": get_file_size_bucket(counts["file_size_bytes"]),
             }
 
-            sentry_sdk.metrics.distribution(
+            record_distribution_metric(
                 "csv_download_duration",
                 duration,
                 unit="second",
                 attributes=attributes,
             )
 
-            sentry_sdk.metrics.distribution(
+            record_distribution_metric(
                 "csv_download_size",
                 counts["file_size_bytes"],
                 unit="byte",
                 attributes=attributes,
             )
 
-            sentry_sdk.metrics.distribution(
+            record_distribution_metric(
                 "csv_download_rows",
                 counts["row_count"],
                 unit="none",
@@ -225,7 +228,7 @@ class DownloadsPage(SectionHeadingMixin, PermissionsMixin, FormView):
             user_id=self.request.user.id,
         )
         # Send metric as well as the log
-        sentry_sdk.metrics.count(
+        record_count_metric(
             "csv_download",
             1,
             attributes={
