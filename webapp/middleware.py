@@ -1,8 +1,8 @@
 import logging
-import time
 import uuid
 from dataclasses import dataclass
 from time import perf_counter as time_perf_counter
+from time import perf_counter_ns as time_perf_counter_ns
 
 from django.db import connection
 from django.http import Http404, HttpRequest, HttpResponse
@@ -47,7 +47,7 @@ class RequestTimeMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        start_time = time.time_ns()
+        start_time = time_perf_counter_ns()
         request_id = str(uuid.uuid4())[:6]
 
         # Log user if available in session
@@ -62,7 +62,7 @@ class RequestTimeMiddleware:
         )
         response = self.get_response(request)
 
-        processing_time = time.time_ns() - start_time
+        processing_time = time_perf_counter_ns() - start_time
 
         logger.info(
             "Request %s to %s took %.6f seconds.",
@@ -70,6 +70,21 @@ class RequestTimeMiddleware:
             request.get_full_path(),
             processing_time / 1e9,
         )
+
+        if settings.SENTRY_ENABLED:
+            resolver_match = getattr(request, "resolver_match", None)
+            attributes = {
+                "method": request.method,
+                "route": getattr(resolver_match, "route", "unknown"),
+                "status": response.status_code,
+            }
+
+            record_distribution_metric(
+                "request_duration",
+                processing_time / 1e6,
+                "millisecond",
+                attributes=attributes,
+            )
 
         return response
 
