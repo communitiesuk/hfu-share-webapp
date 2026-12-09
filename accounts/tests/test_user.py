@@ -9,12 +9,18 @@ from test_utils.base import BaseTestCase
 class GetSuperuserEmailListTestCase(BaseTestCase):
     @patch("accounts.models.User.send_email")
     def test_get_superuser_emails_excludes_given_username(self, send_email):
-        existing_user = User(
-            username="existing_superuser_user",
-            email="superuser@example.com",
-        )
-        existing_user.is_superuser = True
-        existing_user.save()
+        # Patch the existing superuser check during the creation of the initial
+        # superuser
+        with patch(
+            "accounts.models.User.get_superuser_emails_excluding_new_user"
+        ) as su_emails:
+            su_emails.return_value = []
+            existing_user = User(
+                username="existing_superuser_user",
+                email="superuser@example.com",
+            )
+            existing_user.is_superuser = True
+            existing_user.save()
 
         new_user = User(username="new_superuser_user")
         new_user.is_superuser = True

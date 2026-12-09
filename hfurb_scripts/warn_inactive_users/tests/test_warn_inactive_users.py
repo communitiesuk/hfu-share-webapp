@@ -83,7 +83,9 @@ class TestGetUsersToWarn(BaseScriptTestCase):
 
         self.assertEqual(len(result), 0)
 
-    def test_excludes_inactive_user_from_before_warning_date(self):
+    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    def test_excludes_inactive_user_from_before_warning_date(self, su_emails):
+        su_emails.return_value = []
         user = UserFactory(is_active=False)
         user.last_login = self.before_warning_date
         user.save(update_fields=["last_login"])
@@ -92,7 +94,9 @@ class TestGetUsersToWarn(BaseScriptTestCase):
 
         self.assertEqual(len(result), 0)
 
-    def test_excludes_inactive_superuser_from_before_warning_date(self):
+    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    def test_excludes_inactive_superuser_from_before_warning_date(self, su_emails):
+        su_emails.return_value = []
         user = UserFactory(is_superuser=True)
         user.last_login = self.before_warning_date
         user.save(update_fields=["last_login"])
@@ -101,7 +105,9 @@ class TestGetUsersToWarn(BaseScriptTestCase):
 
         self.assertEqual(len(result), 0)
 
-    def test_excludes_inactive_staff_user_from_before_warning_date(self):
+    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    def test_excludes_inactive_staff_user_from_before_warning_date(self, su_emails):
+        su_emails.return_value = []
         user = UserFactory(is_staff=True)
         user.last_login = self.before_warning_date
         user.save(update_fields=["last_login"])
