@@ -326,7 +326,7 @@ class DownloadsViewUamTestCase(TestSessionTokenMixin, BaseTestCase):
 
             mock_get_for_user.assert_called()
 
-    @patch("downloads.views.time.perf_counter", side_effect=[0, 2])
+    @patch("downloads.views.time_perf_counter", side_effect=[0, 2])
     @patch("downloads.views.sentry_sdk.metrics.distribution")
     @patch("downloads.views.sentry_sdk.metrics.count")
     def test_uam_download_sends_sentry_metric(

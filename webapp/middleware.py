@@ -2,6 +2,7 @@ import logging
 import time
 import uuid
 from dataclasses import dataclass
+from time import perf_counter as time_perf_counter
 
 from django.db import connection
 from django.http import Http404, HttpRequest, HttpResponse
@@ -166,17 +167,15 @@ class ListViewPerformanceMiddleware:
     def __call__(self, request: HttpRequest) -> HttpResponse:
         if not settings.SENTRY_ENABLED:
             return self.get_response(request)
-        if not self._is_filter_view(request):
-            return self.get_response(request)
 
         stats = ListViewStats()
 
         def collector(execute, sql, params, many, context):
-            start = time.perf_counter()
+            start = time_perf_counter()
             try:
                 return execute(sql, params, many, context)
             finally:
-                elapsed = time.perf_counter() - start
+                elapsed = time_perf_counter() - start
                 stats.query_count += 1
                 stats.db_seconds += elapsed
                 stats.slowest_query_seconds = max(
@@ -184,28 +183,38 @@ class ListViewPerformanceMiddleware:
                     elapsed,
                 )
 
-        wall_start = time.perf_counter()
+        wall_start = time_perf_counter()
         with connection.execute_wrapper(collector):
             response = self.get_response(request)
-        wall_seconds = time.perf_counter() - wall_start
+        wall_seconds = time_perf_counter() - wall_start
 
         try:
-            self._emit(request, response, wall_seconds, stats)
+            if getattr(request, "_is_filter_view", False):
+                self._emit(request, response, wall_seconds, stats)
         except Exception:  # noqa: BLE001 - metrics must never break a request
             logger.exception("Failed to emit list view performance metrics")
 
         return response
 
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        request._is_filter_view = settings.SENTRY_ENABLED and self._is_filter_view(
+            view_func
+        )
+        request._filter_names = settings.SENTRY_ENABLED and self._filter_names(
+            request, view_func
+        )
+
+        return None
+
     @staticmethod
-    def _is_filter_view(request: HttpRequest) -> bool:
-        match = getattr(request, "resolver_match", None)
-        view_class = getattr(getattr(match, "func", None), "view_class", None)
+    def _is_filter_view(view_func) -> bool:
+        view_class = getattr(view_func, "view_class", None)
+
         return isinstance(view_class, type) and issubclass(view_class, FilterView)
 
     @staticmethod
-    def _filter_names(request: HttpRequest) -> list[str]:
-        match = getattr(request, "resolver_match", None)
-        view_class = getattr(getattr(match, "func", None), "view_class", None)
+    def _filter_names(request: HttpRequest, view_func) -> list[str]:
+        view_class = getattr(view_func, "view_class", None)
         filterset_class = getattr(view_class, "filterset_class", None)
         filter_names = getattr(filterset_class, "base_filters", {})
 
@@ -249,7 +258,7 @@ class ListViewPerformanceMiddleware:
         search_text = search_raw[1:-1] if is_exact_match else search_raw
         token_count = len(query_to_tokens(search_text))
         has_search = bool(search_raw)
-        filter_names = self._filter_names(request)
+        filter_names = getattr(request, "_filter_names", [])
         has_filters = bool(filter_names)
         operation = self._operation(has_search, has_filters)
 

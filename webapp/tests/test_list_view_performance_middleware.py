@@ -43,13 +43,20 @@ class ListViewPerformanceMiddlewareTests(BaseTestCase):
     def _run(self, request, response=None, get_response=None):
         response = response if response is not None else HttpResponse("ok")
         get_response = get_response or (lambda _request: response)
-        return ListViewPerformanceMiddleware(get_response)(request)
+        middleware = ListViewPerformanceMiddleware(get_response)
+        view_func = getattr(
+            getattr(request, "resolver_match", None),
+            "func",
+            None,
+        )
+        middleware.process_view(request, view_func, (), {})
+        return middleware(request)
 
     def _patch_emit(self, perf_counter=(0.0, 0.25)):
         """Start the Sentry/timer patches and return the mocks."""
         patchers = {
             "perf": patch(
-                "webapp.middleware.time.perf_counter",
+                "webapp.middleware.time_perf_counter",
                 side_effect=list(perf_counter),
             ),
             "dist": patch("webapp.middleware.sentry_sdk.metrics.distribution"),
@@ -294,7 +301,7 @@ class ListViewPerformanceMiddlewareTests(BaseTestCase):
     def test_emission_failure_never_raises(self):
         response = HttpResponse("ok")
         with (
-            patch("webapp.middleware.time.perf_counter", side_effect=[0.0, 0.25]),
+            patch("webapp.middleware.time_perf_counter", side_effect=[0.0, 0.25]),
             patch(
                 "webapp.middleware.sentry_sdk.metrics.count",
                 side_effect=RuntimeError("boom"),

@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.urls import reverse
 
 from accounts.tests.base import TestSessionTokenMixin
@@ -46,6 +48,29 @@ class AccommodationRequestDetailViewsTabsTestCase(TestSessionTokenMixin, BaseTes
             "accommodation-requests:detail-comments",
             "accommodation-requests:detail-history",
         ]
+
+    def test_detail_view_does_not_emit_list_performance_metrics(self):
+        user = get_admin_user()
+        self.client.force_login(user)
+
+        with (
+            patch("webapp.middleware.settings.SENTRY_ENABLED", True),
+            patch("webapp.middleware.time_perf_counter", return_value=0),
+            patch("webapp.middleware.sentry_sdk.metrics.count") as mock_count,
+            patch(
+                "webapp.middleware.sentry_sdk.metrics.distribution"
+            ) as mock_distribution,
+        ):
+            response = self.client.get(
+                reverse(
+                    "accommodation-requests:detail-overview",
+                    args=[self.accommodation_request.pk],
+                )
+            )
+
+        self.assertEqual(response.status_code, 200)
+        mock_count.assert_not_called()
+        mock_distribution.assert_not_called()
 
     def test_on_each_view_all_tabs_render_for_admin_user(
         self,
