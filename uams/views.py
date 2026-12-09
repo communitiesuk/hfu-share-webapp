@@ -52,7 +52,6 @@ from webapp.mixins import (
     FilterPanelMixin,
     InteractionTimelineEventsMixin,
     PageTitleMixin,
-    PaginatorClassMixin,
     PermissionsMixin,
     PIISafeRecordNameMixin,
     SectionHeadingMixin,
@@ -221,7 +220,6 @@ class UamsListView(
     SectionHeadingMixin,
     PermissionsMixin,
     SingleTableMixin,
-    PaginatorClassMixin,
     FilterView,
 ):
     group_type = [

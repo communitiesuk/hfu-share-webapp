@@ -53,7 +53,6 @@ from webapp.mixins import (
     DetailViewMixin,
     FilterPanelMixin,
     PageTitleMixin,
-    PaginatorClassMixin,
     PermissionsMixin,
     PIISafeRecordNameMixin,
     SectionHeadingMixin,
@@ -240,7 +239,6 @@ class VisaApplicationListView(
     SectionHeadingMixin,
     PermissionsMixin,
     SingleTableMixin,
-    PaginatorClassMixin,
     FilterView,
 ):
     group_type = [

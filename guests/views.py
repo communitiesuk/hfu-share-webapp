@@ -53,7 +53,6 @@ from webapp.mixins import (
     IsDuplicateMixin,
     MultiLABannerMixin,
     PageTitleMixin,
-    PaginatorClassMixin,
     PermissionsMixin,
     PIISafeRecordNameMixin,
     SectionHeadingMixin,
@@ -316,7 +315,6 @@ class GuestsListView(
     SectionHeadingMixin,
     PermissionsMixin,
     SingleTableMixin,
-    PaginatorClassMixin,
     FilterView,
 ):
     group_type = [
@@ -893,9 +891,7 @@ class RedactedVisaApplicationsTable(tables.Table):
         order_by = ("-application_event_datetime",)
 
 
-class GuestVisaApplicationsListView(
-    PermissionsMixin, SingleTableView, PaginatorClassMixin
-):
+class GuestVisaApplicationsListView(PermissionsMixin, SingleTableView):
     group_type = [
         GroupType.DEV,
         GroupType.LOCAL_AUTHORITY,

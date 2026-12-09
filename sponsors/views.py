@@ -39,7 +39,6 @@ from webapp.mixins import (
     IsDuplicateMixin,
     MultiLABannerMixin,
     PageTitleMixin,
-    PaginatorClassMixin,
     PermissionsMixin,
     PIISafeRecordNameMixin,
     SectionHeadingMixin,
@@ -226,7 +225,6 @@ class SponsorsListView(
     SectionHeadingMixin,
     PermissionsMixin,
     SingleTableMixin,
-    PaginatorClassMixin,
     FilterView,
 ):
     group_type = [
