@@ -88,7 +88,9 @@ class TestGetUsersForWarningEmail(BaseScriptTestCase):
 
         self.assertEqual(len(result), 0)
 
-    def test_excludes_superuser_last_login_on_warning_date(self):
+    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    def test_excludes_superuser_last_login_on_warning_date(self, su_emails):
+        su_emails.return_value = []
         user = UserFactory(is_superuser=True)
         user.last_login = self.warning_date
         user.save(update_fields=["last_login"])
@@ -97,7 +99,9 @@ class TestGetUsersForWarningEmail(BaseScriptTestCase):
 
         self.assertEqual(len(result), 0)
 
-    def test_excludes_staff_user_last_login_on_warning_date(self):
+    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    def test_excludes_staff_user_last_login_on_warning_date(self, su_emails):
+        su_emails.return_value = []
         user = UserFactory(is_staff=True)
         user.last_login = self.warning_date
         user.save(update_fields=["last_login"])
@@ -193,7 +197,9 @@ class TestGetUsersToSuspend(BaseScriptTestCase):
 
         self.assertEqual(len(result), 0)
 
-    def test_excludes_superuser_last_login_before_suspend_date(self):
+    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    def test_excludes_superuser_last_login_before_suspend_date(self, su_emails):
+        su_emails.return_value = []
         user = UserFactory(is_superuser=True)
         user.last_login = self.before_suspend_date
         user.save(update_fields=["last_login"])
@@ -202,7 +208,9 @@ class TestGetUsersToSuspend(BaseScriptTestCase):
 
         self.assertEqual(len(result), 0)
 
-    def test_excludes_staff_last_login_before_suspend_date(self):
+    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    def test_excludes_staff_last_login_before_suspend_date(self, su_emails):
+        su_emails.return_value = []
         user = UserFactory(is_staff=True)
         user.last_login = self.before_suspend_date
         user.save(update_fields=["last_login"])

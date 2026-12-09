@@ -40,7 +40,9 @@ class AdminStatsTests(TestSessionTokenMixin, BaseTestCase):
         response = self.client.get(reverse("admin:auditlog-stats"))
         self.assertEqual(response.status_code, 404)
 
-    def test_admin_stats_view_inaccessible_to_staff_but_not_dev_user(self):
+    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    def test_admin_stats_view_inaccessible_to_staff_but_not_dev_user(self, su_emails):
+        su_emails.return_value = []
         user = get_user_with_no_access()
         user.is_staff = True
         user.save()
@@ -49,7 +51,9 @@ class AdminStatsTests(TestSessionTokenMixin, BaseTestCase):
         response = self.client.get(reverse("admin:auditlog-stats"))
         self.assertEqual(response.status_code, 403)
 
-    def test_admin_stats_view_visible_to_dev_staff_user(self):
+    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    def test_admin_stats_view_visible_to_dev_staff_user(self, su_emails):
+        su_emails.return_value = []
         user = get_admin_user()
         user.is_staff = True
         user.save()
@@ -59,7 +63,9 @@ class AdminStatsTests(TestSessionTokenMixin, BaseTestCase):
 
         self.assertEqual(response.status_code, 200)
 
-    def test_auditlog_app_index_shows_links(self):
+    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    def test_auditlog_app_index_shows_links(self, su_emails):
+        su_emails.return_value = []
         user = get_admin_user()
         user.is_staff = True
         user.save()
@@ -81,11 +87,13 @@ class AdminStatsTests(TestSessionTokenMixin, BaseTestCase):
             reverse("admin:auditlog-stats"),
         )
 
+    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
     @patch("webapp.admin.get_user_stats")
     @patch("webapp.admin.generate_monthly_audit_stats")
     def test_admin_stats_view_shows_monthly_stats(
-        self, mock_generate_monthly_audit_stats, mock_get_user_stats
+        self, mock_generate_monthly_audit_stats, mock_get_user_stats, su_emails
     ):
+        su_emails.return_value = []
         mock_generate_monthly_audit_stats.return_value = {
             "MvAccommodation": {
                 "total_changes": 1,
