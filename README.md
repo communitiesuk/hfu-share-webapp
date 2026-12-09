@@ -269,6 +269,10 @@ This app uses the built-in [Django user system](https://docs.djangoproject.com/e
 uv run python manage.py createsuperuser --username=joe --email=joe@example.com
 ```
 
+Note that when bootstrapping the superuser locally for the first time, the 'break-glass'
+exception will be raised to alert you about the activity. The user will still be created,
+and you can ignore the exception.
+
 ### Creating a regular user
 
 Use the admin interface while logged in as superuser.
