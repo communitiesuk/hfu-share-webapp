@@ -295,8 +295,8 @@ class DownloadsViewAccommodationTestCase(TestSessionTokenMixin, BaseTestCase):
             mock_get_for_user.assert_called()
 
     @patch("downloads.views.time_perf_counter", side_effect=[0, 2])
-    @patch("downloads.views.sentry_sdk.metrics.distribution")
-    @patch("downloads.views.sentry_sdk.metrics.count")
+    @patch("downloads.views.record_distribution_metric")
+    @patch("downloads.views.record_count_metric")
     def test_accommodation_download_sends_sentry_metric(
         self, sentry_metrics_count, sentry_metrics_distribution, perf_counter
     ):

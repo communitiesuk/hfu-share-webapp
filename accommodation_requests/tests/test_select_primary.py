@@ -727,7 +727,7 @@ class SelectPrimaryAccommodationAndHostWizardTestCase(
             "Current host confirmed: was Host 1 now Host 2.",
         )
 
-    @patch("sentry_sdk.metrics.count")
+    @patch("webapp.enhanced_sentry_logging.record_count_metric")
     def test_select_primary_host_success_sends_sentry_metric(self, sentry_metrics):
         user = get_admin_user()
         self.client.force_login(user)
@@ -839,7 +839,7 @@ class SelectPrimaryAccommodationAndHostWizardTestCase(
             MvAccommodationRequest.ChecksStatus.CHECKS_REQUIRED,
         )
 
-    @patch("sentry_sdk.metrics.count")
+    @patch("webapp.enhanced_sentry_logging.record_count_metric")
     def test_select_primary_host_db_error_sends_failed_sentry_metric(
         self, sentry_metrics
     ):

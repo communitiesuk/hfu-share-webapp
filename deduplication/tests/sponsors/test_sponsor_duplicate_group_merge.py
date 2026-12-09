@@ -1006,7 +1006,7 @@ class SponsorDuplicateGroupDeduplicationTestCase(BaseTestCase):
         duplicate_group.sponsors.add(sponsor_two)
         duplicate_group.save()
 
-        with patch("sentry_sdk.metrics.count") as count:
+        with patch("webapp.enhanced_sentry_logging.record_count_metric") as count:
             duplicate_group.deduplicate(
                 principal_record_values={"first_name": "bob"},
                 user=get_admin_user(),
@@ -1026,7 +1026,7 @@ class SponsorDuplicateGroupDeduplicationTestCase(BaseTestCase):
         duplicate_group.sponsors.add(sponsor_two)
         duplicate_group.save()
 
-        with patch("sentry_sdk.metrics.count") as count:
+        with patch("webapp.enhanced_sentry_logging.record_count_metric") as count:
             with self.assertRaises(DeduplicationException):
                 duplicate_group.deduplicate(
                     principal_record_values={"first_name": "bob"},
