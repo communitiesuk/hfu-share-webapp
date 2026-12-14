@@ -7,6 +7,7 @@ from test_utils.base import BaseTestCase
 
 
 class GetSuperuserEmailListTestCase(BaseTestCase):
+    @patch("case_management.settings.DEBUG", False)
     @patch("accounts.models.User.send_email")
     def test_get_superuser_emails_excludes_given_username(self, send_email):
         # Patch the existing superuser check temporarily during the
@@ -30,6 +31,7 @@ class GetSuperuserEmailListTestCase(BaseTestCase):
 
         self.assertEqual(email_list, ["superuser@example.com"])
 
+    @patch("case_management.settings.DEBUG", False)
     def test_superuser_check_throws_error_if_noone_to_email(self):
         with self.assertRaises(Exception) as exc:
             existing_user = User(
@@ -45,6 +47,13 @@ class GetSuperuserEmailListTestCase(BaseTestCase):
             "alerting on new staff/superuser permissions. "
             "Please investigate immediately.",
         )
+
+    @patch("case_management.settings.DEBUG", True)
+    def test_superuser_check_skips_in_debug_mode(self):
+        # No existing superusers
+        email_list = get_superuser_emails_excluding_new_user("new_superuser_user")
+
+        self.assertEqual(email_list, [])
 
 
 @patch(

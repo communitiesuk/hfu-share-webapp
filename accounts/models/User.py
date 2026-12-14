@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 
 from accounts.enums import GroupType
 from accounts.utils import normalize_group_input
+from case_management import settings
 from case_management.settings import ADMIN_USER_CREATED_EMAIL_TEMPLATE
 from webapp.notify import send_email
 
@@ -106,6 +107,9 @@ class User(AbstractUser):
 
 
 def get_superuser_emails_excluding_new_user(username: str) -> list[str]:
+    if settings.DEBUG:
+        # Avoid raising the error when developing locally
+        return []
     superusers = User.objects.filter(is_superuser=True).exclude(username=username)
     if superusers.count() == 0:
         # Throw an error if the new user has removed all the other superusers
