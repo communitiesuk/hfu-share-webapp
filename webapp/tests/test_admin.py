@@ -14,33 +14,35 @@ from user_management.tests.base import (
 )
 
 
+@patch("accounts.models.User.get_superuser_emails_excluding_new_user", return_value=[])
 class AdminStatsTests(TestSessionTokenMixin, BaseTestCase):
-    def test_admin_stats_view_inaccessible_to_logged_out_user(self):
+    def test_admin_stats_view_inaccessible_to_logged_out_user(self, su_emails):
         response = self.client.get(reverse("admin:auditlog-stats"))
         self.assertEqual(response.status_code, 404)
 
-    def test_admin_stats_view_inaccessible_to_no_access_user(self):
+    def test_admin_stats_view_inaccessible_to_no_access_user(self, su_emails):
         user = get_user_with_no_access()
         self.client.force_login(user)
 
         response = self.client.get(reverse("admin:auditlog-stats"))
         self.assertEqual(response.status_code, 404)
 
-    def test_admin_stats_view_inaccessible_to_la_user(self):
+    def test_admin_stats_view_inaccessible_to_la_user(self, su_emails):
         user = get_la_user()
         self.client.force_login(user)
 
         response = self.client.get(reverse("admin:auditlog-stats"))
         self.assertEqual(response.status_code, 404)
 
-    def test_admin_stats_view_inaccessible_to_dev_but_not_staff_user(self):
+    def test_admin_stats_view_inaccessible_to_dev_but_not_staff_user(self, su_emails):
         user = get_admin_user()
         self.client.force_login(user)
 
         response = self.client.get(reverse("admin:auditlog-stats"))
         self.assertEqual(response.status_code, 404)
 
-    def test_admin_stats_view_inaccessible_to_staff_but_not_dev_user(self):
+    def test_admin_stats_view_inaccessible_to_staff_but_not_dev_user(self, su_emails):
+        su_emails.return_value = []
         user = get_user_with_no_access()
         user.is_staff = True
         user.save()
@@ -49,7 +51,7 @@ class AdminStatsTests(TestSessionTokenMixin, BaseTestCase):
         response = self.client.get(reverse("admin:auditlog-stats"))
         self.assertEqual(response.status_code, 403)
 
-    def test_admin_stats_view_visible_to_dev_staff_user(self):
+    def test_admin_stats_view_visible_to_dev_staff_user(self, su_emails):
         user = get_admin_user()
         user.is_staff = True
         user.save()
@@ -59,7 +61,8 @@ class AdminStatsTests(TestSessionTokenMixin, BaseTestCase):
 
         self.assertEqual(response.status_code, 200)
 
-    def test_auditlog_app_index_shows_links(self):
+    def test_auditlog_app_index_shows_links(self, su_emails):
+        su_emails.return_value = []
         user = get_admin_user()
         user.is_staff = True
         user.save()
@@ -84,7 +87,7 @@ class AdminStatsTests(TestSessionTokenMixin, BaseTestCase):
     @patch("webapp.admin.get_user_stats")
     @patch("webapp.admin.generate_monthly_audit_stats")
     def test_admin_stats_view_shows_monthly_stats(
-        self, mock_generate_monthly_audit_stats, mock_get_user_stats
+        self, mock_generate_monthly_audit_stats, mock_get_user_stats, su_emails
     ):
         mock_generate_monthly_audit_stats.return_value = {
             "MvAccommodation": {

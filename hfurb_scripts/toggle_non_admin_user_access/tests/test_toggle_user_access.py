@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.utils import timezone
 from freezegun import freeze_time
@@ -21,7 +22,9 @@ from webapp.constants import INACTIVE_ACCOUNT_SUSPEND_DAYS
 
 @freeze_time("2026-06-01 12:00:00")
 class TestToggleUserAccess(BaseScriptTestCase):
-    def setUp(self):
+    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    def setUp(self, su_emails):
+        su_emails.return_value = []
         now = timezone.now()
         suspended_date = now - timedelta(days=INACTIVE_ACCOUNT_SUSPEND_DAYS + 1)
 

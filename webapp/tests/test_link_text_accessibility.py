@@ -52,7 +52,7 @@ class LinkTextAccessibilityTest(BaseSimpleTestCase):
 
     def _template_paths(self):
         base = Path(settings.BASE_DIR)
-        skip_parts = {".venv", "node_modules", "staticfiles"}
+        skip_parts = {".venv", "venv", "node_modules", "staticfiles"}
 
         for path in base.glob("**/templates/**/*.html"):
             parts = set(path.parts)

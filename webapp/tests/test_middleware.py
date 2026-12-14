@@ -56,7 +56,9 @@ class LandingPageRedirectMiddlewareTests(BaseTestCase):
         self.assertIsInstance(response, HttpResponseRedirect)
         self.assertEqual(response.url, expected_url)
 
-    def build_user(self, is_dev=False, is_superuser=False):
+    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    def build_user(self, su_emails, is_dev=False, is_superuser=False):
+        su_emails.return_value = []
         return UserFactory(is_dev=is_dev, is_superuser=is_superuser)
 
     def assert_request_redirected(self, request, expected_url):
