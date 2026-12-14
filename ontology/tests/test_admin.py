@@ -24,10 +24,9 @@ from user_management.tests.base import get_admin_user
 from webapp.constants import REDACTED_VALUE
 
 
+@patch("accounts.models.User.get_superuser_emails_excluding_new_user", return_value=[])
 class UAMsAdminReadOnlyModelsTestCase(TestSessionTokenMixin, UamsBaseTestCase):
-    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
     def test_admin_users_cannot_edit_sponsorship_forms_in_admin_view(self, su_emails):
-        su_emails.return_value = []
         user = get_admin_user()
         user.is_staff = True
         user.is_superuser = True  # Give permissions to view this admin table
@@ -49,12 +48,11 @@ class UAMsAdminReadOnlyModelsTestCase(TestSessionTokenMixin, UamsBaseTestCase):
         self.assertNotContains(response, "Save and continue editing")
 
 
+@patch("accounts.models.User.get_superuser_emails_excluding_new_user", return_value=[])
 class VisaApplicationsAdminReadOnlyModelsTestCase(
     TestSessionTokenMixin, VisaApplicationBaseTestCase
 ):
-    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
     def test_admin_users_cannot_edit_visa_applications_in_admin_view(self, su_emails):
-        su_emails.return_value = []
         user = get_admin_user()
         user.is_staff = True
         user.is_superuser = True  # Give permissions to view this admin table
@@ -77,6 +75,7 @@ class VisaApplicationsAdminReadOnlyModelsTestCase(
         self.assertNotContains(response, "Save and continue editing")
 
 
+@patch("accounts.models.User.get_superuser_emails_excluding_new_user", return_value=[])
 class BaseArchivedModelAdminAccessTest(TestSessionTokenMixin):
     def setUp(self):
         super().setUp()
@@ -87,9 +86,7 @@ class BaseArchivedModelAdminAccessTest(TestSessionTokenMixin):
             archived_at=datetime(2025, 12, 25, tzinfo=timezone.utc),
         )
 
-    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
     def test_can_see_archived_record_in_changelist(self, su_emails):
-        su_emails.return_value = []
         user = get_admin_user()
         user.is_staff = True
         user.is_superuser = True  # Give permissions to view this admin table
@@ -105,7 +102,6 @@ class BaseArchivedModelAdminAccessTest(TestSessionTokenMixin):
         self.assertIn(self.record, response.context["cl"].queryset)
         self.assertIn(self.archived_record, response.context["cl"].queryset)
 
-    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
     def test_can_see_archived_record_change(self, su_emails):
         su_emails.return_value = []
         user = get_admin_user()

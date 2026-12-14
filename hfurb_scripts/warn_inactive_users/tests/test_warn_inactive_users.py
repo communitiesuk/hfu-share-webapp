@@ -83,9 +83,10 @@ class TestGetUsersToWarn(BaseScriptTestCase):
 
         self.assertEqual(len(result), 0)
 
-    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    @patch(
+        "accounts.models.User.get_superuser_emails_excluding_new_user", return_value=[]
+    )
     def test_excludes_inactive_user_from_before_warning_date(self, su_emails):
-        su_emails.return_value = []
         user = UserFactory(is_active=False)
         user.last_login = self.before_warning_date
         user.save(update_fields=["last_login"])
@@ -94,9 +95,10 @@ class TestGetUsersToWarn(BaseScriptTestCase):
 
         self.assertEqual(len(result), 0)
 
-    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    @patch(
+        "accounts.models.User.get_superuser_emails_excluding_new_user", return_value=[]
+    )
     def test_excludes_inactive_superuser_from_before_warning_date(self, su_emails):
-        su_emails.return_value = []
         user = UserFactory(is_superuser=True)
         user.last_login = self.before_warning_date
         user.save(update_fields=["last_login"])
@@ -105,9 +107,10 @@ class TestGetUsersToWarn(BaseScriptTestCase):
 
         self.assertEqual(len(result), 0)
 
-    @patch("accounts.models.User.get_superuser_emails_excluding_new_user")
+    @patch(
+        "accounts.models.User.get_superuser_emails_excluding_new_user", return_value=[]
+    )
     def test_excludes_inactive_staff_user_from_before_warning_date(self, su_emails):
-        su_emails.return_value = []
         user = UserFactory(is_staff=True)
         user.last_login = self.before_warning_date
         user.save(update_fields=["last_login"])
@@ -118,8 +121,8 @@ class TestGetUsersToWarn(BaseScriptTestCase):
 
 
 @freeze_time("2026-02-25 12:00:00")
+@patch("hfurb_scripts.warn_inactive_users.send_email")
 class TestWarnInactiveUsers(BaseScriptTestCase):
-    @patch("hfurb_scripts.warn_inactive_users.send_email")
     def test_dry_run_does_not_suspend_users(self, mock_send_email):
         warning_date = timezone.now() - timedelta(days=WARNING_DAYS)
 
@@ -135,7 +138,6 @@ class TestWarnInactiveUsers(BaseScriptTestCase):
         self.assertTrue(user.is_active)
         self.assertEqual(mock_send_email.call_count, 0)
 
-    @patch("hfurb_scripts.warn_inactive_users.send_email")
     def test_dry_run_false_sends_warning_email_at_60_days(self, mock_send_email):
         warning_date = timezone.now() - timedelta(days=WARNING_DAYS)
 
