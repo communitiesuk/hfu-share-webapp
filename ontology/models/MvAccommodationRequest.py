@@ -1003,6 +1003,51 @@ class MvAccommodationRequest(models.Model):
             return f"{first_name} {last_name}"
         return first_name or last_name or "Unknown"
 
+    def rebuild_title(self, author: User) -> bool:
+        current_title = self.title
+        modified = False
+
+        with transaction.atomic():
+            if self.number_of_people != len(self.person_id):
+                # This only update the value on the model but does not save it
+                self.update_number_of_people()
+                modified = True
+
+            # This will update the values on the model but does not save it
+            if self._update_primary_contact(self.get_primary_contact_person()):
+                modified = True
+
+            if modified:
+                # Save any changes made to the model
+                self.title = self._build_title()
+                title_changed = self.title != current_title
+                self.save()
+
+                # Only add the interaction of the title has changed
+                if title_changed:
+                    accommodation_request_notes = (
+                        f"Current accommodation request title: was "
+                        f"{current_title} now "
+                        f"{self.title}."
+                    )
+
+                    MvInteraction.create_interaction(
+                        interaction_contact=(
+                            MvInteraction.InteractionContact.REBUILD_ACCOMMODATION_REQUEST_TITLE
+                        ),
+                        interaction_type=(
+                            MvInteraction.InteractionContact.REBUILD_ACCOMMODATION_REQUEST_TITLE
+                        ),
+                        linked_accommodation_request=self,
+                        interaction_notes=accommodation_request_notes,
+                        created_by=author,
+                        title=(
+                            MvInteraction.InteractionContact.CURRENT_ACCOMMODATION_AND_HOST_CONFIRMED
+                        ),
+                    )
+
+        return modified
+
     def _build_title(self) -> str:
         """
         Builds a title for an Accommodation Request based on:
@@ -1035,7 +1080,7 @@ class MvAccommodationRequest(models.Model):
             title += f" to {address_part}"
         return title
 
-    def update_primary_contact(self, person: MvPerson | None) -> bool:
+    def _update_primary_contact(self, person: MvPerson | None) -> bool:
         """
         Update the primary contact fields if they differ from the current ones.
         """
@@ -1060,9 +1105,17 @@ class MvAccommodationRequest(models.Model):
                 setattr(self, f"primary_contact_{field}", new_value)
                 modified = True
 
-        if modified:
+        return modified
+
+    def update_primary_contact(self, person: MvPerson | None) -> bool:
+        """
+        Update the primary contact fields if they differ from the current ones
+        and updates the title.
+        """
+        if modified := self._update_primary_contact(person):
             self.title = self._build_title()
             self.save()
+
         return modified
 
     def update_title(self) -> bool:

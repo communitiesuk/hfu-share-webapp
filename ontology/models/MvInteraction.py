@@ -68,6 +68,7 @@ class MvInteraction(models.Model):
         SPONSOR_CERTIFICATION_CODE_NOT_EMAILED_CHECK = (
             "Sponsor certification code not sent"
         )
+        REBUILD_ACCOMMODATION_REQUEST_TITLE = "Rebuild accommodation request title"
 
     attachment = models.TextField(null=True, blank=True, db_column="attachment")
     created_at = models.DateTimeField(

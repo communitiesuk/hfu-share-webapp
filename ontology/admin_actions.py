@@ -2,12 +2,15 @@ import logging
 import uuid
 from copy import deepcopy
 from datetime import datetime, timezone
+from typing import cast
 
 from django.contrib import admin
 from django.db import DatabaseError
 from django.db.models import Q, QuerySet
+from django.http import HttpRequest
 
 from accommodation_requests.safeguarding_utils import NotificationData, loop_and_raise
+from accounts.models import User
 from ontology.models import (
     CheckType,
     DevCheckV2,
@@ -547,3 +550,62 @@ def process_update_guest_titles(guest: MvPerson) -> bool:
         guest.title = correct_title
         guest.save()
         return True
+
+
+@admin.action(description="Rebuild accommodation request title")
+def rebuild_accommodation_request_title(
+    modeladmin: admin.ModelAdmin,
+    request: HttpRequest,
+    queryset: QuerySet[MvAccommodationRequest],
+) -> None:
+    changed_ids = []
+    unchanged_id = []
+    failed_ids = []
+    # In an admin action request.user is always an authenticated staff User.
+    user = cast(User, request.user)
+
+    for accommodation_request in queryset:
+        try:
+            if accommodation_request.rebuild_title(user):
+                changed_ids.append(str(accommodation_request.id))
+            else:
+                unchanged_id.append(str(accommodation_request.id))
+        except DatabaseError as exc:
+            failed_ids.append(str(accommodation_request.id))
+            logger.exception(
+                "Exception in rebuild_accommodation_request_title for AR id %s: %s",
+                accommodation_request.id,
+                exc,
+            )
+
+    logger.info(
+        "User ID %s ran rebuild_accommodation_request_title "
+        "and updated %s record(s): %s",
+        user.pk,
+        len(changed_ids),
+        changed_ids,
+    )
+    if failed_ids:
+        logger.error(
+            "User ID %s ran rebuild_accommodation_request_title "
+            "and failed to update %s record(s): %s",
+            user.pk,
+            len(failed_ids),
+            failed_ids,
+        )
+
+    changed = len(changed_ids)
+    unchanged = len(unchanged_id)
+    msg = (
+        f"Fixed {changed} record{'s' if changed != 1 else ''}. "
+        f"Skipped {unchanged} record{'s' if unchanged != 1 else ''} "
+        "without title change."
+    )
+    if failed_ids:
+        count = len(failed_ids)
+        msg += (
+            f" Failed to update {count} record{'s' if count != 1 else ''}, "
+            f"id{'s' if count != 1 else ''}: {', '.join(failed_ids)}"
+        )
+
+    modeladmin.message_user(request, msg)
