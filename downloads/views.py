@@ -227,6 +227,18 @@ class DownloadsPage(SectionHeadingMixin, PermissionsMixin, FormView):
             download_type=download_type,
             user_id=self.request.user.id,
         )
+        # Send warning log for unrestricted users
+        if unrestricted_user:
+            # Some users may be in multiple groups
+            groups = ", ".join(sorted(group for group in user_group_types))
+            sentry_logger.warning(
+                "Download type {download_type} requested by "
+                "{groups} group user ID {user_id}",
+                download_type=download_type,
+                groups=groups,
+                user_id=self.request.user.id,
+            )
+
         # Send metric as well as the log
         record_count_metric(
             "csv_download",

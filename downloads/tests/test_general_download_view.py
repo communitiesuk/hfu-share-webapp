@@ -1,11 +1,22 @@
+from unittest.mock import call, patch
+
 from bs4 import BeautifulSoup
 from django.urls import reverse
 from freezegun import freeze_time
 
+from accounts.enums import GroupType
 from accounts.tests.base import TestSessionTokenMixin
 from downloads.forms import DownloadType
 from test_utils.base import BaseTestCase
-from user_management.tests.base import get_admin_user, get_da_user, get_la_user
+from user_management.tests.base import (
+    UserGroup,
+    get_admin_user,
+    get_da_user,
+    get_la_user,
+    get_mhclg_user,
+    get_ukvi_user,
+    get_user_with_groups,
+)
 
 
 class DownloadsViewGeneralTestCase(TestSessionTokenMixin, BaseTestCase):
@@ -124,3 +135,126 @@ class DownloadsViewGeneralTestCase(TestSessionTokenMixin, BaseTestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn("24-01-01_12-00", response["Content-Disposition"])
+
+
+@patch("downloads.views.sentry_logger")
+class DownloadsViewLoggingTestCase(TestSessionTokenMixin, BaseTestCase):
+    def test_sentry_logs_warning_for_dev_group_user_download(self, sentry_logger):
+        user = get_admin_user()
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("downloads:download-page"),
+            data={"download_type": DownloadType.ALL},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            sentry_logger.warning.call_args_list,
+            [
+                call(
+                    "Download type {download_type} requested by "
+                    "{groups} group user ID {user_id}",
+                    download_type=DownloadType.ALL,
+                    groups=GroupType.DEV,
+                    user_id=user.id,
+                )
+            ],
+        )
+
+    def test_sentry_logs_warning_for_mhclg_group_user_download(self, sentry_logger):
+        user = get_mhclg_user()
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("downloads:download-page"),
+            data={"download_type": DownloadType.ALL},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            sentry_logger.warning.call_args_list,
+            [
+                call(
+                    "Download type {download_type} requested by "
+                    "{groups} group user ID {user_id}",
+                    download_type=DownloadType.ALL,
+                    groups=GroupType.MHCLG,
+                    user_id=user.id,
+                )
+            ],
+        )
+
+    def test_sentry_logs_warning_for_homeoffice_group_user_download(
+        self, sentry_logger
+    ):
+        user = get_ukvi_user()
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("downloads:download-page"),
+            data={"download_type": DownloadType.ALL},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            sentry_logger.warning.call_args_list,
+            [
+                call(
+                    "Download type {download_type} requested by "
+                    "{groups} group user ID {user_id}",
+                    download_type=DownloadType.ALL,
+                    groups=GroupType.HOME_OFFICE,
+                    user_id=user.id,
+                )
+            ],
+        )
+
+    def test_sentry_logs_warning_for_multi_group_user_download(self, sentry_logger):
+        user = get_user_with_groups(
+            [
+                UserGroup(name="mhclg_test", type=GroupType.MHCLG),
+                UserGroup(
+                    name="mhclg_early_adopters",
+                    type=GroupType.MHCLG_EARLY_ADOPTERS,
+                ),
+            ]
+        )
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("downloads:download-page"),
+            data={"download_type": DownloadType.ALL},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            sentry_logger.warning.call_args_list,
+            [
+                call(
+                    "Download type {download_type} requested by "
+                    "{groups} group user ID {user_id}",
+                    download_type=DownloadType.ALL,
+                    groups="MHCLG, MHCLG_EARLY_ADOPTERS",
+                    user_id=user.id,
+                )
+            ],
+        )
+
+    def test_sentry_skips_warning_for_la_user_download(self, sentry_logger):
+        user = get_la_user()
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("downloads:download-page"),
+            data={"download_type": DownloadType.ALL},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(sentry_logger.warning.call_count, 0)
+
+    def test_sentry_skips_warning_for_da_user_download(self, sentry_logger):
+        user = get_da_user()
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("downloads:download-page"),
+            data={"download_type": DownloadType.ALL},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(sentry_logger.warning.call_count, 0)
