@@ -68,7 +68,7 @@ class ReassignmentRequestsAcceptRejectTestCase(ReassignmentRequestsBaseTestCase)
 
         self.assertContains(response, "This field is required.")
 
-    @patch("reassignment_requests.views.sentry_sdk.metrics.count")
+    @patch("reassignment_requests.views.record_count_metric")
     def test_accept_request_journey_for_full_ar_reassignment(self, sentry_metrics):
         acc = MvAccommodationFactory()
 
@@ -152,20 +152,13 @@ class ReassignmentRequestsAcceptRejectTestCase(ReassignmentRequestsBaseTestCase)
             "user_id": self.user.id,
             "is_partial": False,
         }
-
-        relevant_sentry_metric_calls = [
-            metric_call
-            for metric_call in sentry_metrics.call_args_list
-            if metric_call.args[0] == "reassignment_request"
-        ]
-
-        self.assertEqual(len(relevant_sentry_metric_calls), 1)
+        self.assertEqual(sentry_metrics.call_count, 1)
         self.assertEqual(
-            relevant_sentry_metric_calls,
+            sentry_metrics.call_args_list,
             [call("reassignment_request", 1, attributes=expected_call_attributes)],
         )
 
-    @patch("reassignment_requests.views.sentry_sdk.metrics.count")
+    @patch("reassignment_requests.views.record_count_metric")
     def test_accept_request_journey_for_partial_reassignment(self, sentry_metrics):
         acc = MvAccommodationFactory()
 
@@ -262,24 +255,18 @@ class ReassignmentRequestsAcceptRejectTestCase(ReassignmentRequestsBaseTestCase)
         )
 
         # Assert that the metric has been sent to Sentry
-        relevant_sentry_metric_calls = [
-            metric_call
-            for metric_call in sentry_metrics.call_args_list
-            if metric_call.args[0] == "reassignment_request"
-        ]
-
         expected_call_attributes = {
             "action": "accept",
             "user_id": self.user.id,
             "is_partial": True,
         }
-        self.assertEqual(len(relevant_sentry_metric_calls), 1)
+        self.assertEqual(sentry_metrics.call_count, 1)
         self.assertEqual(
-            relevant_sentry_metric_calls,
+            sentry_metrics.call_args_list,
             [call("reassignment_request", 1, attributes=expected_call_attributes)],
         )
 
-    @patch("reassignment_requests.views.sentry_sdk.metrics.count")
+    @patch("reassignment_requests.views.record_count_metric")
     def test_reject_request_journey_for_reassignment(self, sentry_metrics):
         self.client.force_login(self.user)
 
@@ -327,20 +314,14 @@ class ReassignmentRequestsAcceptRejectTestCase(ReassignmentRequestsBaseTestCase)
         )
 
         # Assert that the metric has been sent to Sentry
-        relevant_sentry_metric_calls = [
-            metric_call
-            for metric_call in sentry_metrics.call_args_list
-            if metric_call.args[0] == "reassignment_request"
-        ]
-
         expected_call_attributes = {
             "action": "reject",
             "user_id": self.user.id,
             "is_partial": False,
         }
-        self.assertEqual(len(relevant_sentry_metric_calls), 1)
+        self.assertEqual(sentry_metrics.call_count, 1)
         self.assertEqual(
-            relevant_sentry_metric_calls,
+            sentry_metrics.call_args_list,
             [call("reassignment_request", 1, attributes=expected_call_attributes)],
         )
 
@@ -1071,7 +1052,7 @@ class ReassignmentRequestsAcceptRejectTestCase(ReassignmentRequestsBaseTestCase)
         self.assertIsNone(ar.ltla_code_id)
         self.assertIsNone(ar.utla_code_id)
 
-    @patch("reassignment_requests.views.sentry_sdk.metrics.count")
+    @patch("reassignment_requests.views.record_count_metric")
     def test_accept_full_reassignment_with_stale_number_of_people(self, _metrics):
         ar = MvAccommodationRequestFactory(
             number_of_people=3,

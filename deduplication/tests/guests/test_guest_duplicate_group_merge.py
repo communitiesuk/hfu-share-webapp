@@ -1965,7 +1965,7 @@ class GuestDuplicateGroupDeduplicationTestCase(BaseTestCase):
         duplicate_group.guests.add(guest_two)
         duplicate_group.save()
 
-        with patch("sentry_sdk.metrics.count") as count:
+        with patch("webapp.enhanced_sentry_logging.record_count_metric") as count:
             duplicate_group.deduplicate(
                 principal_record_values={"first_name": "bob"},
                 user=get_admin_user(),

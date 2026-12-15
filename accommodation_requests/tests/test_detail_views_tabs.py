@@ -56,10 +56,8 @@ class AccommodationRequestDetailViewsTabsTestCase(TestSessionTokenMixin, BaseTes
         with (
             patch("webapp.middleware.settings.SENTRY_ENABLED", True),
             patch("webapp.middleware.time_perf_counter", return_value=0),
-            patch("webapp.middleware.sentry_sdk.metrics.count") as mock_count,
-            patch(
-                "webapp.middleware.sentry_sdk.metrics.distribution"
-            ) as mock_distribution,
+            patch("webapp.middleware.record_count_metric") as mock_count,
+            patch("webapp.middleware.record_distribution_metric") as mock_distribution,
         ):
             response = self.client.get(
                 reverse(

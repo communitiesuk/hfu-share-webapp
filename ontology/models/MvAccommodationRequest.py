@@ -15,7 +15,6 @@ from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 
 from accounts.models import GroupInfo, User
-from case_management.settings import sentry_sdk
 from ontology.mixins import LocalAuthorityPermissionsManagerMixin
 from ontology.models import CheckType, DevCheckV2
 from ontology.models.DevCheckV2 import validate_sponsor_dbs_passed_subtype
@@ -28,7 +27,11 @@ from ontology.models.MvVolunteer import MvVolunteer
 from ontology.models.SponsorshipCertificationForm import SponsorshipCertificationForm
 from ontology.models.VisaApplication import VisaApplication
 from ontology.utils import LinkedRecordData
-from webapp.enhanced_sentry_logging import log_event, record_operation_outcome
+from webapp.enhanced_sentry_logging import (
+    log_event,
+    record_count_metric,
+    record_operation_outcome,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -944,7 +947,7 @@ class MvAccommodationRequest(models.Model):
             user_pk=user.pk,
         )
 
-        sentry_sdk.metrics.count(
+        record_count_metric(
             "accommodation_request.assigned_local_authority",
             1,
             attributes={"ltla_name": ltla_name, "user_id": user.id},
