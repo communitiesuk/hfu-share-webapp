@@ -397,6 +397,29 @@ class RequestTimeMiddlewareTests(BaseTestCase):
             },
         )
 
+    def test_sentry_metric_failure_is_logged_without_failing_request(self):
+        req = self.rf.get("/items/123")
+        req.user = AnonymousUser()
+        res = HttpResponse("ok", status=201)
+
+        with (
+            patch("webapp.middleware.settings.SENTRY_ENABLED", True),
+            patch("webapp.middleware.time_perf_counter_ns", side_effect=[1_000, 2_000]),
+            patch("webapp.middleware.uuid.uuid4", return_value="abc123def456"),
+            patch("webapp.middleware.logger") as mock_logger,
+            patch(
+                "webapp.middleware.record_distribution_metric",
+                side_effect=RuntimeError("boom"),
+            ),
+        ):
+            mw = self.Middleware(lambda r: res)
+            returned = mw(req)
+
+        self.assertIs(returned, res)
+        mock_logger.exception.assert_called_once_with(
+            "Failed to emit request time performance metrics"
+        )
+
     def test_sentry_disabled_does_not_emit_metric(self):
         req = self.rf.get("/ping")
         req.user = AnonymousUser()

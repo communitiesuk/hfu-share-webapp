@@ -72,19 +72,10 @@ class RequestTimeMiddleware:
         )
 
         if settings.SENTRY_ENABLED:
-            resolver_match = getattr(request, "resolver_match", None)
-            attributes = {
-                "method": request.method,
-                "route": getattr(resolver_match, "route", "unknown"),
-                "status": response.status_code,
-            }
-
-            record_distribution_metric(
-                "request_duration",
-                processing_time / 1e6,
-                "millisecond",
-                attributes=attributes,
-            )
+            try:
+                self._emit(request, response, processing_time)
+            except Exception:  # noqa: BLE001 - metrics must never break a request
+                logger.exception("Failed to emit request time performance metrics")
 
         return response
 
@@ -92,6 +83,26 @@ class RequestTimeMiddleware:
         response.context_data["environment"] = settings.ENVIRONMENT
 
         return response
+
+    def _emit(
+        self,
+        request: HttpRequest,
+        response: HttpResponse,
+        processing_time: float,
+    ) -> None:
+        resolver_match = getattr(request, "resolver_match", None)
+        attributes = {
+            "method": request.method,
+            "route": getattr(resolver_match, "route", "unknown"),
+            "status": response.status_code,
+        }
+
+        record_distribution_metric(
+            "request_duration",
+            processing_time / 1e6,
+            "millisecond",
+            attributes=attributes,
+        )
 
 
 class AdminAreaRestrictionMiddleware:
