@@ -197,23 +197,28 @@ class ListViewPerformanceMiddleware:
         return response
 
     def process_view(self, request, view_func, view_args, view_kwargs):
-        request._is_filter_view = settings.SENTRY_ENABLED and self._is_filter_view(
-            view_func
-        )
-        request._filter_names = settings.SENTRY_ENABLED and self._filter_names(
-            request, view_func
-        )
+        try:
+            request._is_filter_view = self._is_filter_view(view_func)
+            request._filter_names = self._filter_names(request, view_func)
+        except Exception:  # noqa: BLE001 - metrics must never break a request
+            logger.exception("Failed to process view for list view performance metrics")
 
         return None
 
     @staticmethod
     def _is_filter_view(view_func) -> bool:
+        if not settings.SENTRY_ENABLED:
+            return False
+
         view_class = getattr(view_func, "view_class", None)
 
         return isinstance(view_class, type) and issubclass(view_class, FilterView)
 
     @staticmethod
     def _filter_names(request: HttpRequest, view_func) -> list[str]:
+        if not settings.SENTRY_ENABLED:
+            return []
+
         view_class = getattr(view_func, "view_class", None)
         filterset_class = getattr(view_class, "filterset_class", None)
         filter_names = getattr(filterset_class, "base_filters", {})

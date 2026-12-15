@@ -286,6 +286,27 @@ class ListViewPerformanceMiddlewareTests(BaseTestCase):
         mocks["count"].assert_not_called()
         mocks["log"].assert_not_called()
 
+    def test_process_view_failure_does_not_break_request(self):
+        response = HttpResponse("ok")
+        request = self._request()
+        middleware = ListViewPerformanceMiddleware(lambda _request: response)
+
+        with (
+            patch.object(
+                middleware,
+                "_is_filter_view",
+                side_effect=RuntimeError("boom"),
+            ),
+            patch("webapp.middleware.logger") as mock_logger,
+        ):
+            middleware.process_view(request, request.resolver_match.func, (), {})
+            returned = middleware(request)
+
+        self.assertIs(returned, response)
+        mock_logger.exception.assert_called_once_with(
+            "Failed to process view for list view performance metrics"
+        )
+
     def test_raw_search_term_is_never_emitted(self):
         secret = "SensitiveName"
         mocks = self._patch_emit()
