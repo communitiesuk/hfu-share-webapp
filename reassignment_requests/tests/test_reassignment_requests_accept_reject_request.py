@@ -152,9 +152,16 @@ class ReassignmentRequestsAcceptRejectTestCase(ReassignmentRequestsBaseTestCase)
             "user_id": self.user.id,
             "is_partial": False,
         }
-        self.assertEqual(sentry_metrics.call_count, 1)
+
+        relevant_sentry_metric_calls = [
+            metric_call
+            for metric_call in sentry_metrics.call_args_list
+            if metric_call.args[0] == "reassignment_request"
+        ]
+
+        self.assertEqual(len(relevant_sentry_metric_calls), 1)
         self.assertEqual(
-            sentry_metrics.call_args_list,
+            relevant_sentry_metric_calls,
             [call("reassignment_request", 1, attributes=expected_call_attributes)],
         )
 
@@ -255,14 +262,20 @@ class ReassignmentRequestsAcceptRejectTestCase(ReassignmentRequestsBaseTestCase)
         )
 
         # Assert that the metric has been sent to Sentry
+        relevant_sentry_metric_calls = [
+            metric_call
+            for metric_call in sentry_metrics.call_args_list
+            if metric_call.args[0] == "reassignment_request"
+        ]
+
         expected_call_attributes = {
             "action": "accept",
             "user_id": self.user.id,
             "is_partial": True,
         }
-        self.assertEqual(sentry_metrics.call_count, 1)
+        self.assertEqual(len(relevant_sentry_metric_calls), 1)
         self.assertEqual(
-            sentry_metrics.call_args_list,
+            relevant_sentry_metric_calls,
             [call("reassignment_request", 1, attributes=expected_call_attributes)],
         )
 
@@ -314,14 +327,20 @@ class ReassignmentRequestsAcceptRejectTestCase(ReassignmentRequestsBaseTestCase)
         )
 
         # Assert that the metric has been sent to Sentry
+        relevant_sentry_metric_calls = [
+            metric_call
+            for metric_call in sentry_metrics.call_args_list
+            if metric_call.args[0] == "reassignment_request"
+        ]
+
         expected_call_attributes = {
             "action": "reject",
             "user_id": self.user.id,
             "is_partial": False,
         }
-        self.assertEqual(sentry_metrics.call_count, 1)
+        self.assertEqual(len(relevant_sentry_metric_calls), 1)
         self.assertEqual(
-            sentry_metrics.call_args_list,
+            relevant_sentry_metric_calls,
             [call("reassignment_request", 1, attributes=expected_call_attributes)],
         )
 

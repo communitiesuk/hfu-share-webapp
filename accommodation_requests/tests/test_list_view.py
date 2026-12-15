@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.urls import reverse
 from django.utils import timezone
 
@@ -137,3 +139,24 @@ class AccommodationRequestListViewTestCase(
         self.assertContains(response, "Accommodation requests")
 
         self.assertNotContains(response, self.empty_ar.title)
+
+    def test_filter_view_emits_performance_metrics(self):
+        user = get_admin_user()
+        self.client.force_login(user)
+
+        with (
+            patch("webapp.middleware.settings.SENTRY_ENABLED", True),
+            patch("webapp.middleware.time_perf_counter", return_value=0),
+            patch("webapp.middleware.sentry_sdk.metrics.count") as mock_count,
+            patch("webapp.middleware.sentry_sdk.metrics.distribution"),
+        ):
+            response = self.client.get(
+                reverse("accommodation-requests:accommodation-requests"),
+                {"status": MvAccommodationRequest.ChecksStatus.CHECKS_REQUIRED},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            "list_request",
+            [metric_call.args[0] for metric_call in mock_count.call_args_list],
+        )

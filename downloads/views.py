@@ -1,7 +1,7 @@
 import csv
 import io
-import time
 from collections import Counter
+from time import perf_counter as time_perf_counter
 
 from django.http import StreamingHttpResponse
 from django.utils import timezone
@@ -94,7 +94,7 @@ class DownloadsPage(SectionHeadingMixin, PermissionsMixin, FormView):
 
         def stream_csv_with_iterator():
             counts = Counter(batch_count=0, row_count=0, file_size_bytes=0)
-            start = time.perf_counter()
+            start = time_perf_counter()
 
             # Prepare the CSV writer
             buffer = io.StringIO()
@@ -171,7 +171,7 @@ class DownloadsPage(SectionHeadingMixin, PermissionsMixin, FormView):
                 buffer.seek(0)
                 buffer.truncate(0)
 
-            duration = time.perf_counter() - start
+            duration = time_perf_counter() - start
 
             # Send metrics for completed download which helps us track timeouts
             sentry_sdk.metrics.count(
