@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.37.0](https://github.com/communitiesuk/hfu-share-webapp/compare/2.36.1...2.37.0) (2026-12-15)
+
+
+### Features
+
+* HFUDS-206 Add warning log to unrestricted user downloads ([#399](https://github.com/communitiesuk/hfu-share-webapp/issues/399)) ([7b710b5](https://github.com/communitiesuk/hfu-share-webapp/commit/7b710b5cdaa1aae2d770cf0477bb42fb1016b6e3))
+* HFUDS-26 email when new admin user created ([#398](https://github.com/communitiesuk/hfu-share-webapp/issues/398)) ([2983593](https://github.com/communitiesuk/hfu-share-webapp/commit/2983593b157f3da3d2d5c7f5880ea19d82fd2f5c))
+* HFURB-4425 add logging of the request time metrics to sentry ([#397](https://github.com/communitiesuk/hfu-share-webapp/issues/397)) ([7098f16](https://github.com/communitiesuk/hfu-share-webapp/commit/7098f1601e8fd2bcc69938b96d505e952fcea40f))
+
+
+### Bug Fixes
+
+* HFURB-4414 make sure the middleware timing actually runs ([#394](https://github.com/communitiesuk/hfu-share-webapp/issues/394)) ([f25940e](https://github.com/communitiesuk/hfu-share-webapp/commit/f25940e7092f32af6188297eb5c4058ca8d39394))
+
 ## [2.36.1](https://github.com/communitiesuk/hfu-share-webapp/compare/2.36.0...2.36.1) (2026-12-07)
 
 
