@@ -534,6 +534,7 @@ def create_export_tool_object(
         person_application_number=person.application_number,
         sponsor_id=sponsor.id,
         sponsor_full_name=sponsor.full_name,
+        sponsor_date_of_birth=sponsor.date_of_birth,
         accommodation_id=accommodation.id,
         accommodation_full_address=accommodation.full_address,
         group_id=accommodation_request.group.pk

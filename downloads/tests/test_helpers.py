@@ -1,5 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from unittest.mock import MagicMock
+
+from freezegun import freeze_time
 
 from downloads.constants import (
     ACCOMMODATION_FIELDS,
@@ -21,6 +23,7 @@ from ontology.models import (
     ExportToolObject,
     MvAccommodationRequest,
     MvPerson,
+    MvVolunteer,
     SponsorshipCertificationForm,
 )
 from test_utils.base import BaseSimpleTestCase
@@ -114,6 +117,13 @@ class TestBuildCSVHeader(BaseSimpleTestCase):
 
         assert header == DOWNLOAD_UAMS_COLUMN_ORDERING
 
+    def test_build_csv_header_includes_property_columns(self):
+        guests = build_csv_header(MvPerson, DownloadType.GUESTS)
+        sponsors = build_csv_header(MvVolunteer, DownloadType.SPONSORS)
+
+        assert "age" in guests
+        assert "age" in sponsors
+
 
 class TestBuildCSVRow(BaseSimpleTestCase):
     def test_build_csv_row_basic(self):
@@ -128,6 +138,14 @@ class TestBuildCSVRow(BaseSimpleTestCase):
         row = build_csv_row(person, field_names, set())
 
         assert row == ["John", "Doe", "john.doe@example.com"]
+
+    @freeze_time("2026-06-15")
+    def test_build_csv_row_reads_a_property_column(self):
+        person = MvPerson(date_of_birth=date(2000, 7, 1))
+        sponsor = MvVolunteer(date_of_birth=None)
+
+        assert build_csv_row(person, ["age"], set()) == ["25"]
+        assert build_csv_row(sponsor, ["age"], set()) == [""]
 
     def test_build_csv_row_basic_with_none_values(self):
         person = MvPerson(
