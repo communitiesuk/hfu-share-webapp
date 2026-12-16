@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.38.0](https://github.com/communitiesuk/hfu-share-webapp/compare/2.37.0...2.38.0) (2026-12-16)
+
+
+### Features
+
+* HFURB-4423 add admin action which will update the title for ARs which have stagnant data ([#401](https://github.com/communitiesuk/hfu-share-webapp/issues/401)) ([0326d33](https://github.com/communitiesuk/hfu-share-webapp/commit/0326d33bc96c6337357e92cb4c4dd7d6a4b32116))
+
 ## [2.37.0](https://github.com/communitiesuk/hfu-share-webapp/compare/2.36.1...2.37.0) (2026-12-15)
 
 
