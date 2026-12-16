@@ -1,5 +1,4 @@
 import uuid
-from datetime import date
 from functools import reduce
 from typing import Any, Dict
 
@@ -21,6 +20,7 @@ from ontology.models import (
     MvVolunteer,
     ReassignmentRequest,
 )
+from ontology.utils import calculate_age
 from webapp.enhanced_sentry_logging import (
     db_values,
     exists_when_logging,
@@ -63,11 +63,6 @@ def handle_deduplication_exceptions(user: User, principal_record, constituent_re
         ]
     ):
         raise DeduplicationException("Cannot deduplicate using non principal records")
-
-
-def calculate_age(dob: date) -> int:
-    today = date.today()
-    return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
 
 
 def log_dedup_event(message: str, *, level: str = "info", **attributes: Any) -> None:
