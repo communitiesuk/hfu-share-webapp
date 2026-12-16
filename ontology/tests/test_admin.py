@@ -205,7 +205,6 @@ class MvVolunteerAdminActionTestCase(BaseTestCase):
             email="jane.doe@example.com",
             family_situation="Single parent with child",
             sex="Female",
-            age=35,
             date_of_birth="1990-01-01",
             national_identity_card_number=["ID-123456"],
             nationality=["British"],
