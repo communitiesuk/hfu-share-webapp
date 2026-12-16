@@ -34,6 +34,18 @@ def calculate_age(dob: date | None) -> int | None:
     return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
 
 
+def calculate_min_age(people) -> int | None:
+    return min(
+        (person.age for person in people if person.age is not None), default=None
+    )
+
+
+def calculate_max_age(people) -> int | None:
+    return max(
+        (person.age for person in people if person.age is not None), default=None
+    )
+
+
 class DerivedProperty(property):
     # marks a derived attribute as part of the record's displayed data, so the
     # field walks that only see `_meta` fields can find it and label it
