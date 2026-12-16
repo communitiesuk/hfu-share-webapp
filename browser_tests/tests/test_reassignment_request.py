@@ -12,13 +12,13 @@ DESTINATION_LA_SEARCH_TEXT = "bree"
 
 ACCOMMODATION_REQUEST = SeededAccommodationRequest(
     id="browser-test-ar-00006",
-    full_name="Edward Schofield and 2 others",
+    full_name="Barbara Reid and 2 others",
     accommodation_request_title=(
-        "Edward Schofield and 2 others to 582 Gerald thr, W02 6TR"
+        "Barbara Reid and 2 others to 582 Gerald thr, W02 6TR"
     ),
     address="582 Gerald throughway, Hobbiton",
     sponsor="",
-    guest_full_names=("Edward Schofield", "Barbara Reid", "Kerry Lowe"),
+    guest_full_names=("Barbara Reid", "Edward Schofield", "Kerry Lowe"),
 )
 
 
