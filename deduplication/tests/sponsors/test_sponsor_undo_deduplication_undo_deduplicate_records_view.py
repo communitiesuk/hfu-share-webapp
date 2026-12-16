@@ -25,7 +25,6 @@ class UndoDeduplicationSponsorUndoDeduplicatedRecordsViewTestCase(
             last_name="test1lastname",
             sex="Female",
             date_of_birth=datetime(1999, 11, 11, tzinfo=timezone.utc),
-            age=26,
             email="test@example.com",
             phone_number=["01134960698"],
             residential_postcodes=["OX1 1OX"],

@@ -441,7 +441,6 @@ class MvVolunteerAdmin(AuditlogHistoryAdminMixin, OntologyAdmin):
             email=REDACTED_VALUE,
             family_situation=REDACTED_VALUE,
             sex=REDACTED_VALUE,
-            age=None,
             date_of_birth=None,
             national_identity_card_number=None,
             nationality=None,
