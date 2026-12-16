@@ -9,7 +9,7 @@ from auditlog.models import LogEntry
 from dateutil import parser
 from dateutil.parser import ParserError
 from django.contrib import messages
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import FieldDoesNotExist, ImproperlyConfigured
 from django.core.paginator import Paginator
 from django.db.models import Field, Model, OuterRef, QuerySet, Subquery
 from django.http import HttpRequest, HttpResponse
@@ -523,6 +523,14 @@ class BaseTimelineEventsMixin(UserUtilitiesMixin):
         return start, end
 
 
+def get_field_or_none(model: Model, field_name: str) -> Field | None:
+    # audit log entries can outlive the fields they recorded
+    try:
+        return cast(Field, model._meta.get_field(field_name))
+    except FieldDoesNotExist:
+        return None
+
+
 class AuditLogTimelineEventsMixinProtocol(Protocol):
     object: Model
     request: HttpRequest
@@ -586,15 +594,17 @@ class AuditLogTimelineEventsMixin(BaseTimelineEventsMixin):
     def format_field_name(
         self: AuditLogTimelineEventsMixinProtocol, field_name: str
     ) -> str:
-        field = self.object._meta.get_field(field_name)
-        if not hasattr(field, "verbose_name"):
-            return field_name
+        field = get_field_or_none(self.object, field_name)
+        if field is None or not hasattr(field, "verbose_name"):
+            return field_name.replace("_", " ").capitalize()
         return field.verbose_name[0].upper() + field.verbose_name[1:]
 
     def format_field_value(
         self: AuditLogTimelineEventsMixinProtocol, field_name: str, field_value: str
     ) -> str:
-        field = cast(Field, self.object._meta.get_field(field_name))
+        field = get_field_or_none(self.object, field_name)
+        if field is None:
+            return field_value
         field_type = field.get_internal_type()
 
         if field_type in ["DateTimeField", "DateField"]:

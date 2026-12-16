@@ -182,6 +182,24 @@ class GuestDetailHistoryViewTests(TestSessionTokenMixin, BaseTestCase):
         self.assertContains(response, "Date of birth")
         self.assertContains(response, "Age")
 
+    def test_audit_logs_humanise_fields_the_model_no_longer_has(self):
+        user = get_admin_user()
+        self.client.force_login(user)
+
+        AuditLogEntryFactory(
+            timestamp=timezone.now(),
+            actor=user,
+            content_type=ContentType.objects.get_for_model(self.guest),
+            object_pk=self.guest.pk,
+            object_repr=str(self.guest),
+            action=LogEntry.Action.UPDATE,
+            changes={"removed_field": ["25", "24"]},
+        )
+
+        response = self.client.get(self.history_url)
+
+        self.assertContains(response, "Removed field changed: was 25 now 24")
+
     def test_audit_logs_display_date_and_time(self):
         user = get_admin_user()
         self.client.force_login(user)
