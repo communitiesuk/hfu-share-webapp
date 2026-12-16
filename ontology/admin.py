@@ -27,6 +27,7 @@ from ontology.actions.reassignment_request_actions import (
 from ontology.admin_actions import (
     fix_null_array_for_las,
     process_update_guest_titles,
+    rebuild_accommodation_request_title,
     solve_duplicate_record_sponsor_checks,
 )
 from ontology.admin_filters import (
@@ -202,6 +203,7 @@ class AccommodationRequestAdmin(AuditlogHistoryAdminMixin, OntologyAdmin):
         create_safeguarding_checks,
         recalculate_checks_status,
         fix_null_array_for_las,
+        rebuild_accommodation_request_title,
     ]
 
     def detail_view(self, obj):

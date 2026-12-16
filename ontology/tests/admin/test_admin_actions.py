@@ -1,5 +1,6 @@
 from unittest import mock
 
+from django.db import DatabaseError
 from django.utils.dateparse import parse_datetime
 
 from ontology.admin_actions import (
@@ -8,6 +9,7 @@ from ontology.admin_actions import (
     process_single_accommodation_suitable_check,
     process_single_sponsor_check,
     process_update_guest_titles,
+    rebuild_accommodation_request_title,
 )
 from ontology.models import (
     CheckType,
@@ -878,3 +880,230 @@ class FixNullArrayForLasTest(BaseTestCase):
             "User ID 42 ran fix_null_array_for_las and fixed 0 record(s): []",
             logs.output[0],
         )
+
+
+class RebuildAccommodationRequestTitleTest(BaseTestCase):
+    """The action delegates to
+    MvAccommodationRequest.update_stale_attributes_and_rebuild_title (mocked here);
+    these tests cover the messaging and logging it builds around the results."""
+
+    def _run_action(self, queryset):
+        modeladmin = mock.Mock()
+        request = mock.Mock(user=mock.Mock(pk=42))
+        rebuild_accommodation_request_title(modeladmin, request, queryset)
+        return modeladmin, request
+
+    def _queryset_for(self, *ars):
+        return MvAccommodationRequest.objects.filter(id__in=[ar.id for ar in ars])
+
+    # --- messages ---------------------------------------------------------
+
+    def test_message_reports_all_changed(self):
+        ar1 = MvAccommodationRequestFactory()
+        ar2 = MvAccommodationRequestFactory()
+
+        with mock.patch.object(
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            return_value=True,
+        ):
+            modeladmin, _ = self._run_action(self._queryset_for(ar1, ar2))
+
+        message = modeladmin.message_user.call_args[0][1]
+        self.assertEqual(
+            "Fixed 2 records. Skipped 0 records without title change.", message
+        )
+
+    def test_message_reports_all_unchanged(self):
+        ar1 = MvAccommodationRequestFactory()
+        ar2 = MvAccommodationRequestFactory()
+
+        with mock.patch.object(
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            return_value=False,
+        ):
+            modeladmin, _ = self._run_action(self._queryset_for(ar1, ar2))
+
+        message = modeladmin.message_user.call_args[0][1]
+        self.assertEqual(
+            "Fixed 0 records. Skipped 2 records without title change.", message
+        )
+
+    def test_message_reports_mixed_changed_and_unchanged(self):
+        changed_1 = MvAccommodationRequestFactory()
+        changed_2 = MvAccommodationRequestFactory()
+        unchanged = MvAccommodationRequestFactory()
+        changed_ids = {changed_1.id, changed_2.id}
+
+        with mock.patch.object(
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            side_effect=lambda ar, user: ar.id in changed_ids,
+        ):
+            modeladmin, _ = self._run_action(
+                self._queryset_for(changed_1, changed_2, unchanged)
+            )
+
+        message = modeladmin.message_user.call_args[0][1]
+        self.assertEqual(
+            "Fixed 2 records. Skipped 1 record without title change.", message
+        )
+
+    def test_message_uses_singular_wording_for_single_records(self):
+        changed = MvAccommodationRequestFactory()
+        unchanged = MvAccommodationRequestFactory()
+
+        with mock.patch.object(
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            side_effect=lambda ar, user: ar.id == changed.id,
+        ):
+            modeladmin, _ = self._run_action(self._queryset_for(changed, unchanged))
+
+        message = modeladmin.message_user.call_args[0][1]
+        self.assertEqual(
+            "Fixed 1 record. Skipped 1 record without title change.", message
+        )
+
+    def test_message_reports_a_single_failure(self):
+        ar = MvAccommodationRequestFactory()
+
+        with mock.patch.object(
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            side_effect=DatabaseError("boom"),
+        ):
+            modeladmin, _ = self._run_action(self._queryset_for(ar))
+
+        message = modeladmin.message_user.call_args[0][1]
+        self.assertEqual(
+            "Fixed 0 records. Skipped 0 records without title change. "
+            f"Failed to update 1 record, id: {ar.id}",
+            message,
+        )
+
+    def test_message_pluralises_multiple_failures(self):
+        ar1 = MvAccommodationRequestFactory()
+        ar2 = MvAccommodationRequestFactory()
+
+        with mock.patch.object(
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            side_effect=DatabaseError("boom"),
+        ):
+            modeladmin, _ = self._run_action(self._queryset_for(ar1, ar2))
+
+        message = modeladmin.message_user.call_args[0][1]
+        self.assertIn("Failed to update 2 records, ids: ", message)
+        self.assertIn(str(ar1.id), message)
+        self.assertIn(str(ar2.id), message)
+
+    def test_empty_queryset_reports_zero_counts(self):
+        with mock.patch.object(
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+        ) as mock_rebuild:
+            modeladmin, _ = self._run_action(MvAccommodationRequest.objects.none())
+
+        mock_rebuild.assert_not_called()
+        message = modeladmin.message_user.call_args[0][1]
+        self.assertEqual(
+            "Fixed 0 records. Skipped 0 records without title change.", message
+        )
+
+    # --- logging ----------------------------------------------------------
+
+    def test_logs_info_with_user_and_changed_ids(self):
+        ar = MvAccommodationRequestFactory()
+
+        with mock.patch.object(
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            return_value=True,
+        ):
+            with self.assertLogs("ontology.admin_actions", level="INFO") as logs:
+                self._run_action(self._queryset_for(ar))
+
+        self.assertIn(
+            "User ID 42 ran rebuild_accommodation_request_title "
+            f"and updated 1 record(s): ['{ar.id}']",
+            logs.output[0],
+        )
+
+    def test_logs_zero_changed_when_nothing_modified(self):
+        ar = MvAccommodationRequestFactory()
+
+        with mock.patch.object(
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            return_value=False,
+        ):
+            with self.assertLogs("ontology.admin_actions", level="INFO") as logs:
+                self._run_action(self._queryset_for(ar))
+
+        self.assertIn(
+            "User ID 42 ran rebuild_accommodation_request_title "
+            "and updated 0 record(s): []",
+            logs.output[0],
+        )
+
+    def test_logs_error_for_failed_records(self):
+        ar = MvAccommodationRequestFactory()
+
+        with mock.patch.object(
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            side_effect=DatabaseError("boom"),
+        ):
+            with self.assertLogs("ontology.admin_actions", level="INFO") as logs:
+                self._run_action(self._queryset_for(ar))
+
+        output = "\n".join(logs.output)
+        # The per-record exception is logged...
+        self.assertIn(
+            f"Exception in rebuild_accommodation_request_title for AR id {ar.id}",
+            output,
+        )
+        # ...as is the summary error line...
+        self.assertIn(
+            "User ID 42 ran rebuild_accommodation_request_title "
+            f"and failed to update 1 record(s): ['{ar.id}']",
+            output,
+        )
+        # ...and the INFO summary is still emitted alongside it.
+        self.assertIn(
+            "User ID 42 ran rebuild_accommodation_request_title "
+            "and updated 0 record(s): []",
+            output,
+        )
+
+    # --- behaviour --------------------------------------------------------
+
+    def test_method_is_called_with_the_user_not_the_request(
+        self,
+    ):
+        ar = MvAccommodationRequestFactory()
+
+        with mock.patch.object(
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            return_value=True,
+        ) as mock_rebuild:
+            _, request = self._run_action(self._queryset_for(ar))
+
+        mock_rebuild.assert_called_once()
+        # autospec passes the instance as the first positional arg.
+        _instance, passed_author = mock_rebuild.call_args[0]
+        self.assertIs(request.user, passed_author)
