@@ -678,6 +678,7 @@ class GuestDetailPropertiesView(
     view_name = "properties"
     model = MvPerson
 
+    age = Column(verbose_name="Age")
     email = Column(verbose_name="Email address")
     upe_visa_status = Column(verbose_name=MvPerson.UPE_VISA_STATUS_FULL_LABEL)
 
@@ -688,6 +689,7 @@ class GuestDetailPropertiesView(
         return None
 
     class Meta:
+        extra_fields = ["age"]
         exclude_fields = [
             "personmasterrecord",
             "archived_at",

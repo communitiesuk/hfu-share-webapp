@@ -425,7 +425,8 @@ class SummaryListViewBase(DetailView):
         for full_field_name in fields:
             split_field_name = full_field_name.split("__")
             field, _model = self._get_field_and_model(split_field_name)
-            if hasattr(field, "verbose_name"):
+            declared_row = getattr(self, full_field_name, None)
+            if hasattr(field, "verbose_name") or hasattr(declared_row, "verbose_name"):
                 value = self._compute_field_value(field, split_field_name)
 
                 if label_overrides and full_field_name in label_overrides:
@@ -439,6 +440,7 @@ class SummaryListViewBase(DetailView):
     def _get_field_and_model(self, split_field_name: list[str], model=None):
         field_name = split_field_name[0]
         potential_field = getattr(model or self.model, field_name)
+        field = None
         if hasattr(potential_field, "field"):
             field = potential_field.field
             model = field.related_model
@@ -518,18 +520,26 @@ class SummaryListViewBase(DetailView):
 
     def get_sorted_fields_from_model(self):
         exclude_fields = self.get_meta_attr("exclude_fields") or []
-        return [
-            getattr(field, "accessor_name", field.name)
-            for field in sorted(
-                filter(
-                    lambda field: (
-                        field.name not in exclude_fields and not field.is_relation
-                    ),
-                    self.model._meta.get_fields(),
-                ),
-                key=lambda f: getattr(f, "verbose_name", f.name).lower(),
+        extra_fields = self.get_meta_attr("extra_fields") or []
+
+        model_fields = [
+            (
+                getattr(field, "verbose_name", field.name).lower(),
+                getattr(field, "accessor_name", field.name),
             )
+            for field in self.model._meta.get_fields()
+            if field.name not in exclude_fields and not field.is_relation
         ]
+
+        # extra_fields name attributes the model walk cannot see
+        declared_fields = []
+        for field_name in extra_fields:
+            declared_row = getattr(self, field_name, None)
+            label = getattr(declared_row, "verbose_name", field_name)
+            declared_fields.append((label.lower(), field_name))
+
+        all_fields = sorted(model_fields + declared_fields)
+        return [field_name for _label, field_name in all_fields]
 
     def get_meta_attr(self, key):
         return getattr(getattr(self, "Meta", None), key, None)
