@@ -883,7 +883,8 @@ class FixNullArrayForLasTest(BaseTestCase):
 
 
 class RebuildAccommodationRequestTitleTest(BaseTestCase):
-    """The action delegates to MvAccommodationRequest.rebuild_title (mocked here);
+    """The action delegates to
+    MvAccommodationRequest.update_stale_attributes_and_rebuild_title (mocked here);
     these tests cover the messaging and logging it builds around the results."""
 
     def _run_action(self, queryset):
@@ -902,7 +903,10 @@ class RebuildAccommodationRequestTitleTest(BaseTestCase):
         ar2 = MvAccommodationRequestFactory()
 
         with mock.patch.object(
-            MvAccommodationRequest, "rebuild_title", autospec=True, return_value=True
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            return_value=True,
         ):
             modeladmin, _ = self._run_action(self._queryset_for(ar1, ar2))
 
@@ -916,7 +920,10 @@ class RebuildAccommodationRequestTitleTest(BaseTestCase):
         ar2 = MvAccommodationRequestFactory()
 
         with mock.patch.object(
-            MvAccommodationRequest, "rebuild_title", autospec=True, return_value=False
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            return_value=False,
         ):
             modeladmin, _ = self._run_action(self._queryset_for(ar1, ar2))
 
@@ -933,7 +940,7 @@ class RebuildAccommodationRequestTitleTest(BaseTestCase):
 
         with mock.patch.object(
             MvAccommodationRequest,
-            "rebuild_title",
+            "update_stale_attributes_and_rebuild_title",
             autospec=True,
             side_effect=lambda ar, user: ar.id in changed_ids,
         ):
@@ -952,7 +959,7 @@ class RebuildAccommodationRequestTitleTest(BaseTestCase):
 
         with mock.patch.object(
             MvAccommodationRequest,
-            "rebuild_title",
+            "update_stale_attributes_and_rebuild_title",
             autospec=True,
             side_effect=lambda ar, user: ar.id == changed.id,
         ):
@@ -968,7 +975,7 @@ class RebuildAccommodationRequestTitleTest(BaseTestCase):
 
         with mock.patch.object(
             MvAccommodationRequest,
-            "rebuild_title",
+            "update_stale_attributes_and_rebuild_title",
             autospec=True,
             side_effect=DatabaseError("boom"),
         ):
@@ -987,7 +994,7 @@ class RebuildAccommodationRequestTitleTest(BaseTestCase):
 
         with mock.patch.object(
             MvAccommodationRequest,
-            "rebuild_title",
+            "update_stale_attributes_and_rebuild_title",
             autospec=True,
             side_effect=DatabaseError("boom"),
         ):
@@ -1000,7 +1007,9 @@ class RebuildAccommodationRequestTitleTest(BaseTestCase):
 
     def test_empty_queryset_reports_zero_counts(self):
         with mock.patch.object(
-            MvAccommodationRequest, "rebuild_title", autospec=True
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
         ) as mock_rebuild:
             modeladmin, _ = self._run_action(MvAccommodationRequest.objects.none())
 
@@ -1016,7 +1025,10 @@ class RebuildAccommodationRequestTitleTest(BaseTestCase):
         ar = MvAccommodationRequestFactory()
 
         with mock.patch.object(
-            MvAccommodationRequest, "rebuild_title", autospec=True, return_value=True
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            return_value=True,
         ):
             with self.assertLogs("ontology.admin_actions", level="INFO") as logs:
                 self._run_action(self._queryset_for(ar))
@@ -1031,7 +1043,10 @@ class RebuildAccommodationRequestTitleTest(BaseTestCase):
         ar = MvAccommodationRequestFactory()
 
         with mock.patch.object(
-            MvAccommodationRequest, "rebuild_title", autospec=True, return_value=False
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            return_value=False,
         ):
             with self.assertLogs("ontology.admin_actions", level="INFO") as logs:
                 self._run_action(self._queryset_for(ar))
@@ -1047,7 +1062,7 @@ class RebuildAccommodationRequestTitleTest(BaseTestCase):
 
         with mock.patch.object(
             MvAccommodationRequest,
-            "rebuild_title",
+            "update_stale_attributes_and_rebuild_title",
             autospec=True,
             side_effect=DatabaseError("boom"),
         ):
@@ -1075,11 +1090,16 @@ class RebuildAccommodationRequestTitleTest(BaseTestCase):
 
     # --- behaviour --------------------------------------------------------
 
-    def test_rebuild_title_is_called_with_the_user_not_the_request(self):
+    def test_method_is_called_with_the_user_not_the_request(
+        self,
+    ):
         ar = MvAccommodationRequestFactory()
 
         with mock.patch.object(
-            MvAccommodationRequest, "rebuild_title", autospec=True, return_value=True
+            MvAccommodationRequest,
+            "update_stale_attributes_and_rebuild_title",
+            autospec=True,
+            return_value=True,
         ) as mock_rebuild:
             _, request = self._run_action(self._queryset_for(ar))
 

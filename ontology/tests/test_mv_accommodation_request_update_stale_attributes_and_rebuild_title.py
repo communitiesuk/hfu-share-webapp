@@ -43,7 +43,7 @@ class MvAccommodationRequestRebuildTitleTest(BaseTestCase):
             title="Stale title",
         )
 
-        result = ar.rebuild_title(self.author)
+        result = ar.update_stale_attributes_and_rebuild_title(self.author)
 
         self.assertTrue(result)
 
@@ -74,7 +74,7 @@ class MvAccommodationRequestRebuildTitleTest(BaseTestCase):
             primary_contact_last_name="Name",
         )
 
-        result = ar.rebuild_title(self.author)
+        result = ar.update_stale_attributes_and_rebuild_title(self.author)
 
         self.assertTrue(result)
 
@@ -95,7 +95,7 @@ class MvAccommodationRequestRebuildTitleTest(BaseTestCase):
             primary_contact_last_name="Name",
         )
 
-        result = ar.rebuild_title(self.author)
+        result = ar.update_stale_attributes_and_rebuild_title(self.author)
 
         self.assertTrue(result)
 
@@ -106,6 +106,39 @@ class MvAccommodationRequestRebuildTitleTest(BaseTestCase):
         self.assertEqual("Alice Smith and 1 other", ar.title)
 
         self.assertEqual(1, self._interactions_for(ar).count())
+
+    def test_title_wrong_but_number_and_contact_right_still_rebuilds_title(self):
+        """The number of people and primary contact are correct, but the stored
+        title is stale. The title must still be rebuilt and an interaction
+        recorded."""
+        ar = MvAccommodationRequestFactory(
+            person_id=[self.primary.id],
+            number_of_people=1,  # correct
+            primary_contact_first_name="Alice",  # correct
+            primary_contact_last_name="Smith",  # correct
+            title="Totally wrong title",  # stale: does not match the rebuilt title
+        )
+
+        result = ar.update_stale_attributes_and_rebuild_title(self.author)
+
+        self.assertTrue(result)
+
+        ar.refresh_from_db()
+        # Number and contact untouched, but the title is corrected.
+        self.assertEqual(1, ar.number_of_people)
+        self.assertEqual("Alice", ar.primary_contact_first_name)
+        self.assertEqual("Smith", ar.primary_contact_last_name)
+        self.assertEqual("Alice Smith", ar.title)
+
+        interactions = self._interactions_for(ar)
+        self.assertEqual(1, interactions.count())
+        interaction = interactions.get()
+        self.assertEqual(
+            MvInteraction.InteractionContact.REBUILD_ACCOMMODATION_REQUEST_TITLE,
+            interaction.interaction_contact,
+        )
+        self.assertIn("was Totally wrong title", interaction.interaction_notes)
+        self.assertIn("now Alice Smith", interaction.interaction_notes)
 
     def test_contact_change_that_leaves_title_unchanged_persists_without_interaction(
         self,
@@ -126,7 +159,7 @@ class MvAccommodationRequestRebuildTitleTest(BaseTestCase):
             title="Alice Smith",  # already matches the rebuilt title
         )
 
-        result = ar.rebuild_title(self.author)
+        result = ar.update_stale_attributes_and_rebuild_title(self.author)
 
         self.assertTrue(result)
 
@@ -147,7 +180,7 @@ class MvAccommodationRequestRebuildTitleTest(BaseTestCase):
             title="Alice Smith",
         )
 
-        result = ar.rebuild_title(self.author)
+        result = ar.update_stale_attributes_and_rebuild_title(self.author)
 
         self.assertFalse(result)
 
@@ -175,7 +208,7 @@ class MvAccommodationRequestRebuildTitleTest(BaseTestCase):
             side_effect=DatabaseError("boom"),
         ):
             with self.assertRaises(DatabaseError):
-                ar.rebuild_title(self.author)
+                ar.update_stale_attributes_and_rebuild_title(self.author)
 
         # Re-fetch from the database to confirm the atomic block rolled back.
         persisted = MvAccommodationRequest.objects.get(id=ar.id)

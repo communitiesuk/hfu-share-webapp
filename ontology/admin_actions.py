@@ -566,7 +566,7 @@ def rebuild_accommodation_request_title(
 
     for accommodation_request in queryset:
         try:
-            if accommodation_request.rebuild_title(user):
+            if accommodation_request.update_stale_attributes_and_rebuild_title(user):
                 changed_ids.append(str(accommodation_request.id))
             else:
                 unchanged_id.append(str(accommodation_request.id))

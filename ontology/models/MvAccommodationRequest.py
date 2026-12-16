@@ -1003,9 +1003,10 @@ class MvAccommodationRequest(models.Model):
             return f"{first_name} {last_name}"
         return first_name or last_name or "Unknown"
 
-    def rebuild_title(self, author: User) -> bool:
+    def update_stale_attributes_and_rebuild_title(self, author: User) -> bool:
         current_title = self.title
         modified = False
+        title_changed = False
 
         with transaction.atomic():
             if self.number_of_people != len(self.person_id):
@@ -1017,10 +1018,12 @@ class MvAccommodationRequest(models.Model):
             if self._update_primary_contact(self.get_primary_contact_person()):
                 modified = True
 
+            if self._update_title():
+                title_changed = True
+                modified = True
+
             if modified:
                 # Save any changes made to the model
-                self.title = self._build_title()
-                title_changed = self.title != current_title
                 self.save()
 
                 # Only add the interaction of the title has changed
@@ -1042,7 +1045,7 @@ class MvAccommodationRequest(models.Model):
                         interaction_notes=accommodation_request_notes,
                         created_by=author,
                         title=(
-                            MvInteraction.InteractionContact.CURRENT_ACCOMMODATION_AND_HOST_CONFIRMED
+                            MvInteraction.InteractionContact.REBUILD_ACCOMMODATION_REQUEST_TITLE
                         ),
                     )
 
@@ -1118,15 +1121,25 @@ class MvAccommodationRequest(models.Model):
 
         return modified
 
-    def update_title(self) -> bool:
+    def _update_title(self) -> bool:
         """
         Update the title based on current contact and accommodation info.
         """
         new_title = self._build_title()
         if new_title != self.title:
             self.title = new_title
+            return True
+
+        return False
+
+    def update_title(self) -> bool:
+        """
+        Update the title based on current contact and accommodation info and save it.
+        """
+        if self._update_title():
             self.save()
             return True
+
         return False
 
     def get_primary_contact_initials(self) -> str:
