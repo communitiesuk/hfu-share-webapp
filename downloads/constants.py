@@ -1,4 +1,16 @@
+from django.db.models import Model
+
+from ontology.models import ExportToolObject, MvPerson, MvVolunteer
+
 ALL_FIELDS: list[str] = []
+
+# columns the model field walk cannot see because they are properties, each
+# mapped to the column it follows so the file keeps its original column order
+EXPORT_EXTRA_COLUMNS: dict[type[Model], dict[str, str | None]] = {
+    MvPerson: {"age": "adverse_rematch"},
+    MvVolunteer: {"age": "adverse_hit"},
+    ExportToolObject: {"person_age": None, "sponsor_age": None},
+}
 
 DOWNLOAD_UAMS_COLUMN_ORDERING = [
     "given_name",

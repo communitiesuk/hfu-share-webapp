@@ -1,7 +1,9 @@
 from datetime import datetime, timedelta
-from typing import Callable
+from typing import Callable, cast
 
 import django_tables2 as tables
+from django.core.exceptions import FieldDoesNotExist
+from django.db.models import Field, Model
 from django_filters import ChoiceFilter, MultipleChoiceFilter, RangeFilter
 from django_filters.conf import settings
 
@@ -91,3 +93,10 @@ def date_hint_text(days: int) -> str:
         "For example, "
         f"{(datetime.today() - timedelta(days=days)).strftime('%-d/%-m/%Y')}."
     )
+
+
+def get_field_or_none(model: Model, field_name: str) -> Field | None:
+    try:
+        return cast(Field, model._meta.get_field(field_name))
+    except FieldDoesNotExist:
+        return None

@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.db.models.expressions import OuterRef
 
 from ontology.mixins import LocalAuthorityPermissionsManagerMixin
+from ontology.utils import calculate_age
 
 
 class ExportToolObjectQuerySet(models.QuerySet):
@@ -220,7 +221,6 @@ class ExportToolObject(models.Model):
     person_latest_arrival_date = models.DateField(
         null=True, blank=True, db_column="person_latest_arrival_date"
     )
-    person_age = models.BigIntegerField(null=True, blank=True, db_column="person_age")
     person_application_number = ArrayField(
         models.TextField(), null=True, blank=True, db_column="person_application_number"
     )
@@ -298,7 +298,6 @@ class ExportToolObject(models.Model):
     sponsor_adverse_hit = models.BooleanField(
         null=True, blank=True, db_column="sponsor_adverse_hit"
     )
-    sponsor_age = models.IntegerField(null=True, blank=True, db_column="sponsor_age")
     sponsor_date_of_birth = models.DateField(
         null=True, blank=True, db_column="sponsor_date_of_birth"
     )
@@ -349,3 +348,11 @@ class ExportToolObject(models.Model):
     viewer_group_names = ArrayField(
         models.TextField(), null=True, blank=True, db_column="viewer_group_names"
     )
+
+    @property
+    def person_age(self) -> int | None:
+        return calculate_age(self.person_date_of_birth)
+
+    @property
+    def sponsor_age(self) -> int | None:
+        return calculate_age(self.sponsor_date_of_birth)

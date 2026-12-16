@@ -3,15 +3,15 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
 from datetime import timezone as dt_timezone
-from typing import Any, ClassVar, Optional, Protocol, Set, TypeAlias, TypedDict, cast
+from typing import Any, ClassVar, Optional, Protocol, Set, TypeAlias, TypedDict
 
 from auditlog.models import LogEntry
 from dateutil import parser
 from dateutil.parser import ParserError
 from django.contrib import messages
-from django.core.exceptions import FieldDoesNotExist, ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured
 from django.core.paginator import Paginator
-from django.db.models import Field, Model, OuterRef, QuerySet, Subquery
+from django.db.models import Model, OuterRef, QuerySet, Subquery
 from django.http import HttpRequest, HttpResponse
 from django.http.request import QueryDict
 from django.template.loader import render_to_string
@@ -51,6 +51,7 @@ from webapp.templatetags.timeline_extras import (
     format_interaction_content,
     render_app_timeline_change_item,
 )
+from webapp.utils import get_field_or_none
 
 NONE_TYPES = {None, "None", "", "None None", "[]"}
 GO_LIVE_CUTOFF = datetime(2025, 9, 15, tzinfo=dt_timezone.utc)
@@ -523,14 +524,6 @@ class BaseTimelineEventsMixin(UserUtilitiesMixin):
         return start, end
 
 
-def get_field_or_none(model: Model, field_name: str) -> Field | None:
-    # audit log entries can outlive the fields they recorded
-    try:
-        return cast(Field, model._meta.get_field(field_name))
-    except FieldDoesNotExist:
-        return None
-
-
 class AuditLogTimelineEventsMixinProtocol(Protocol):
     object: Model
     request: HttpRequest
@@ -594,6 +587,7 @@ class AuditLogTimelineEventsMixin(BaseTimelineEventsMixin):
     def format_field_name(
         self: AuditLogTimelineEventsMixinProtocol, field_name: str
     ) -> str:
+        # log entries can name fields the model no longer has
         field = get_field_or_none(self.object, field_name)
         if field is None or not hasattr(field, "verbose_name"):
             return field_name.replace("_", " ").capitalize()
