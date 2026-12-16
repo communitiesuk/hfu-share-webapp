@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import date
 from typing import Any, TypeVar
 
 T = TypeVar("T")
@@ -23,3 +24,11 @@ def build_full_name(
 ) -> str | T:
     name = f"{first_name or ''} {family_name or ''}".strip()
     return name or default_value
+
+
+def calculate_age(dob: date | None) -> int | None:
+    if dob is None:
+        return None
+
+    today = date.today()
+    return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
