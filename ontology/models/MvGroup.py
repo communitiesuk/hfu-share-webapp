@@ -32,7 +32,6 @@ class MvGroup(models.Model):
     id = models.TextField(primary_key=True, db_column="id")
     is_merged = models.BooleanField(null=True, db_column="is_merged")
     location_of_arrival = models.TextField(null=True, db_column="location_of_arrival")
-    max_age = models.IntegerField(null=True, db_column="max_age")
     merged_group = models.ForeignKey(
         "ontology.MvGroup",
         on_delete=models.CASCADE,
@@ -41,7 +40,6 @@ class MvGroup(models.Model):
         db_constraint=False,
         db_column="merged_group",
     )
-    min_age = models.IntegerField(null=True, db_column="min_age")
     notional_data = models.BooleanField(null=True, db_column="notional_data")
     number_of_people_in_group = models.BigIntegerField(
         null=True, db_column="number_of_people_in_group"
@@ -97,6 +95,19 @@ class MvGroup(models.Model):
         self.edited_in_app = True
         super(MvGroup, self).save(*args, **kwargs)
 
+    def get_guests(self) -> QuerySet["MvPerson"]:
+        from ontology.models import MvPerson
+
+        return MvPerson.objects.filter(group_id=self.id)
+
+    @property
+    def min_age(self) -> int | None:
+        return self._min_age(self.get_guests())
+
+    @property
+    def max_age(self) -> int | None:
+        return self._max_age(self.get_guests())
+
     def _min_age(self, guests) -> int | None:
         return min(
             (person.age for person in guests if person.age is not None), default=None
@@ -116,10 +127,7 @@ class MvGroup(models.Model):
         )
 
     def is_primary_contact(self, person: MvPerson) -> bool:
-        from ontology.models import MvPerson
-
-        guests = MvPerson.objects.filter(group_id=self.id).all()
-        primary = self._primary_contact(guests)
+        primary = self._primary_contact(self.get_guests())
         return bool(primary and str(primary.id) == str(person.id))
 
     def _primary_name(self) -> str:
@@ -142,9 +150,7 @@ class MvGroup(models.Model):
         return title
 
     def refresh_data(self):
-        from ontology.models import MvPerson
-
-        guests = MvPerson.objects.filter(group_id=self.id).all()
+        guests = self.get_guests()
 
         self.application_number = [
             app_num
@@ -154,9 +160,6 @@ class MvGroup(models.Model):
         ]
 
         self.number_of_people_in_group = len(guests)
-
-        self.min_age = self._min_age(guests)
-        self.max_age = self._max_age(guests)
 
         # primary contact is oldest
         primary_contact = self._primary_contact(guests)
