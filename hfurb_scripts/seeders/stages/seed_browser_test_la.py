@@ -619,7 +619,6 @@ def _make_deduplicated_guest_pair(author: User) -> str:
     duplicate.first_name = original.first_name
     duplicate.last_name = (original.last_name or "").upper()
     duplicate.date_of_birth = original.date_of_birth
-    duplicate.age = original.age
     duplicate.passport_id = original.passport_id
     duplicate.save()
 
@@ -632,7 +631,6 @@ def _make_deduplicated_guest_pair(author: User) -> str:
             "email": original.email,
             "phone": original.phone,
             "gender": original.gender,
-            "age": original.age,
             "date_of_birth": original.date_of_birth,
             "passport_id": original.passport_id,
             "visa_status": original.visa_status,
@@ -660,7 +658,6 @@ def _make_deduplicated_sponsor_pair(author: User) -> str:
     duplicate.full_name = f"{duplicate.first_name} {duplicate.last_name}"
     duplicate.email = original.email
     duplicate.date_of_birth = original.date_of_birth
-    duplicate.age = original.age
     duplicate.save()
 
     group = SponsorDuplicateGroup.objects.create()
@@ -673,7 +670,6 @@ def _make_deduplicated_sponsor_pair(author: User) -> str:
             "email": original.email,
             "phone_number": original.phone_number,
             "sex": original.sex,
-            "age": original.age,
             "date_of_birth": original.date_of_birth,
             "sponsor_type": original.sponsor_type,
         },

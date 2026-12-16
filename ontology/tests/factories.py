@@ -1,4 +1,5 @@
 import uuid
+from datetime import date
 
 import factory
 from auditlog.models import LogEntry
@@ -35,6 +36,10 @@ from ontology.models import (
     VisaInformationRequest,
     VisaInformationRequestComments,
 )
+
+
+def date_of_birth_for_age(age: int) -> date:
+    return date(date.today().year - age, 1, 1)
 
 
 class VisaApplicationFactory(DjangoModelFactory):

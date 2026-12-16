@@ -1,5 +1,5 @@
 import uuid
-from datetime import date, timedelta
+from datetime import timedelta
 from typing import List, Optional
 
 from django.utils import timezone
@@ -127,7 +127,6 @@ def create_mv_sponsor(
         is_eoi=False,
         is_available_for_rematch=True,
         sponsor_type=sponsor_type,
-        age=age,
         date_of_birth=date_of_birth,
         sex=fake.random_element(elements=("Male", "Female")),
         passport_details=[
@@ -200,7 +199,6 @@ def create_mv_person(
         is_principal=True,
         upe_visa_status=upe_visa_status,
         visa_status=visa_status,
-        age=age,
         date_of_birth=date_of_birth,
         gender=fake.random_element(elements=("Male", "Female")),
         passport_id=[
@@ -231,7 +229,7 @@ def add_visa_application_to_person(
 
 def create_mv_group(people: List[MvPerson], id_prefix: str = "") -> MvGroup:
     # Find the oldest person as primary contact
-    primary_contact = max(people, key=lambda p: p.age)
+    primary_contact = min(people, key=lambda p: p.get_or_estimate_date_of_birth())
 
     # Build group title
     num_people = len(people)
@@ -349,11 +347,7 @@ def create_visa_application(
         Q44b_given_name=person.first_name,
         Q44c_family_name=person.last_name,
         Q44g_full_name=f"{person.first_name} {person.last_name}",
-        Q11b_applicant_date_of_birth=date(
-            2024 - person.age, rng.randint(1, 12), rng.randint(1, 28)
-        )
-        if person.age
-        else None,
+        Q11b_applicant_date_of_birth=person.date_of_birth,
         Q14b_applicant_email_address=(person.email[0] if person.email else None),
         Q97a_sponsor_given_name=sponsor.first_name,
         Q97b_sponsor_family_name=sponsor.last_name,
