@@ -127,13 +127,12 @@ class MvAccommodationRequestUpdateTitleTest(BaseTestCase):
             first_name="Alison",
             last_name="Jones",
             date_of_birth=date(1990, 1, 1),
-            age=35,
         )
         bob = MvPersonFactory(
-            first_name="Bob", last_name="Smith", date_of_birth=date(2000, 1, 1), age=25
+            first_name="Bob", last_name="Smith", date_of_birth=date(2000, 1, 1)
         )
         charlie = MvPersonFactory(
-            first_name="Charlie", last_name="Roberts", date_of_birth=None, age=5
+            first_name="Charlie", last_name="Roberts", date_of_birth=None
         )
 
         ar = self.accommodation_request

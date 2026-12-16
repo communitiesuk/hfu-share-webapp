@@ -1,5 +1,9 @@
 from ontology.models import MvPerson
-from ontology.tests.factories import MvGroupFactory, MvPersonFactory
+from ontology.tests.factories import (
+    MvGroupFactory,
+    MvPersonFactory,
+    date_of_birth_for_age,
+)
 from test_utils.base import BaseTestCase
 
 
@@ -37,8 +41,8 @@ class MvGroupSplitMethodsTest(BaseTestCase):
 
     def test_min_age_with_guests(self):
         group = MvGroupFactory()
-        person_1 = MvPersonFactory(age=25, group=group)
-        person_2 = MvPersonFactory(age=30, group=group)
+        person_1 = MvPersonFactory(date_of_birth=date_of_birth_for_age(25), group=group)
+        person_2 = MvPersonFactory(date_of_birth=date_of_birth_for_age(30), group=group)
 
         result = group._min_age([person_1, person_2])
 
@@ -46,9 +50,9 @@ class MvGroupSplitMethodsTest(BaseTestCase):
 
     def test_min_age_with_some_guests_without_age(self):
         group = MvGroupFactory()
-        person_1 = MvPersonFactory(age=25, group=group)
-        person_2 = MvPersonFactory(age=30, group=group)
-        person_3 = MvPersonFactory(age=None, group=group)
+        person_1 = MvPersonFactory(date_of_birth=date_of_birth_for_age(25), group=group)
+        person_2 = MvPersonFactory(date_of_birth=date_of_birth_for_age(30), group=group)
+        person_3 = MvPersonFactory(date_of_birth=None, group=group)
 
         result = group._min_age([person_1, person_2, person_3])
 
@@ -56,8 +60,8 @@ class MvGroupSplitMethodsTest(BaseTestCase):
 
     def test_min_age_with_guests_without_age(self):
         group = MvGroupFactory()
-        person_1 = MvPersonFactory(age=None, group=group)
-        person_2 = MvPersonFactory(age=None, group=group)
+        person_1 = MvPersonFactory(date_of_birth=None, group=group)
+        person_2 = MvPersonFactory(date_of_birth=None, group=group)
 
         result = group._min_age([person_1, person_2])
 
@@ -72,9 +76,9 @@ class MvGroupSplitMethodsTest(BaseTestCase):
 
     def test_max_age_with_guests(self):
         group = MvGroupFactory()
-        person_1 = MvPersonFactory(age=25, group=group)
-        person_2 = MvPersonFactory(age=30, group=group)
-        person_3 = MvPersonFactory(age=45, group=group)
+        person_1 = MvPersonFactory(date_of_birth=date_of_birth_for_age(25), group=group)
+        person_2 = MvPersonFactory(date_of_birth=date_of_birth_for_age(30), group=group)
+        person_3 = MvPersonFactory(date_of_birth=date_of_birth_for_age(45), group=group)
 
         result = group._max_age([person_1, person_2, person_3])
 
@@ -82,10 +86,10 @@ class MvGroupSplitMethodsTest(BaseTestCase):
 
     def test_max_age_with_sme_guests_without_age(self):
         group = MvGroupFactory()
-        person_1 = MvPersonFactory(age=25, group=group)
-        person_2 = MvPersonFactory(age=30, group=group)
-        person_3 = MvPersonFactory(age=45, group=group)
-        person_4 = MvPersonFactory(age=None, group=group)
+        person_1 = MvPersonFactory(date_of_birth=date_of_birth_for_age(25), group=group)
+        person_2 = MvPersonFactory(date_of_birth=date_of_birth_for_age(30), group=group)
+        person_3 = MvPersonFactory(date_of_birth=date_of_birth_for_age(45), group=group)
+        person_4 = MvPersonFactory(date_of_birth=None, group=group)
 
         result = group._max_age([person_1, person_2, person_3, person_4])
 
@@ -93,9 +97,9 @@ class MvGroupSplitMethodsTest(BaseTestCase):
 
     def test_max_age_with_guests_without_age(self):
         group = MvGroupFactory()
-        person_1 = MvPersonFactory(age=None, group=group)
-        person_2 = MvPersonFactory(age=None, group=group)
-        person_3 = MvPersonFactory(age=None, group=group)
+        person_1 = MvPersonFactory(date_of_birth=None, group=group)
+        person_2 = MvPersonFactory(date_of_birth=None, group=group)
+        person_3 = MvPersonFactory(date_of_birth=None, group=group)
 
         result = group._max_age([person_1, person_2, person_3])
 
@@ -110,9 +114,9 @@ class MvGroupSplitMethodsTest(BaseTestCase):
 
     def test_primary_contact_returns_guest(self):
         group = MvGroupFactory()
-        person_1 = MvPersonFactory(age=25, group=group)
-        person_2 = MvPersonFactory(age=30, group=group)
-        person_3 = MvPersonFactory(age=45, group=group)
+        person_1 = MvPersonFactory(date_of_birth=date_of_birth_for_age(25), group=group)
+        person_2 = MvPersonFactory(date_of_birth=date_of_birth_for_age(30), group=group)
+        person_3 = MvPersonFactory(date_of_birth=date_of_birth_for_age(45), group=group)
 
         result = group._primary_contact([person_1, person_2, person_3])
 
@@ -120,7 +124,7 @@ class MvGroupSplitMethodsTest(BaseTestCase):
 
     def test_primary_contact_returns_guest_when_only_one_and_does_not_have_age(self):
         group = MvGroupFactory()
-        person = MvPersonFactory(age=None, group=group)
+        person = MvPersonFactory(date_of_birth=None, group=group)
 
         result = group._primary_contact([person])
 
@@ -128,10 +132,10 @@ class MvGroupSplitMethodsTest(BaseTestCase):
 
     def test_primary_contact_returns_guest_when_one_does_not_have_age(self):
         group = MvGroupFactory()
-        person_1 = MvPersonFactory(age=25, group=group)
-        person_2 = MvPersonFactory(age=30, group=group)
-        person_3 = MvPersonFactory(age=45, group=group)
-        person_4 = MvPersonFactory(age=None, group=group)
+        person_1 = MvPersonFactory(date_of_birth=date_of_birth_for_age(25), group=group)
+        person_2 = MvPersonFactory(date_of_birth=date_of_birth_for_age(30), group=group)
+        person_3 = MvPersonFactory(date_of_birth=date_of_birth_for_age(45), group=group)
+        person_4 = MvPersonFactory(date_of_birth=None, group=group)
 
         result = group._primary_contact([person_1, person_2, person_3, person_4])
 
@@ -139,9 +143,9 @@ class MvGroupSplitMethodsTest(BaseTestCase):
 
     def test_primary_contact_returns_first_person_when_none_have_age(self):
         group = MvGroupFactory()
-        person_1 = MvPersonFactory(age=None, group=group)
-        person_2 = MvPersonFactory(age=None, group=group)
-        person_3 = MvPersonFactory(age=None, group=group)
+        person_1 = MvPersonFactory(date_of_birth=None, group=group)
+        person_2 = MvPersonFactory(date_of_birth=None, group=group)
+        person_3 = MvPersonFactory(date_of_birth=None, group=group)
 
         result = group._primary_contact([person_1, person_2, person_3])
 
@@ -244,7 +248,7 @@ class MvGroupSplitMethodsTest(BaseTestCase):
         MvPersonFactory(
             id="person-1",
             group=group,
-            age=25,
+            date_of_birth=date_of_birth_for_age(25),
             first_name="John",
             last_name="Doe",
             application_number=["APP001"],
@@ -258,7 +262,7 @@ class MvGroupSplitMethodsTest(BaseTestCase):
         MvPersonFactory(
             id="person-2",
             group=group,
-            age=30,
+            date_of_birth=date_of_birth_for_age(30),
             first_name="Jane",
             last_name="Smith",
             application_number=["APP002"],
@@ -269,7 +273,7 @@ class MvGroupSplitMethodsTest(BaseTestCase):
         MvPersonFactory(
             id="person-3",
             group=group,
-            age=45,
+            date_of_birth=date_of_birth_for_age(45),
             first_name="Alice",
             last_name="Johnson",
             application_number=["APP003"],
@@ -347,7 +351,7 @@ class MvGroupSplitMethodsTest(BaseTestCase):
         person_1 = MvPersonFactory(
             id="person-1",
             group=original_group,
-            age=25,
+            date_of_birth=date_of_birth_for_age(25),
             first_name="John",
             last_name="Doe",
             application_number=["APP001"],
@@ -355,7 +359,7 @@ class MvGroupSplitMethodsTest(BaseTestCase):
         person_2 = MvPersonFactory(
             id="person-2",
             group=original_group,
-            age=30,
+            date_of_birth=date_of_birth_for_age(30),
             first_name="Jane",
             last_name="Smith",
             application_number=["APP002"],
@@ -363,7 +367,7 @@ class MvGroupSplitMethodsTest(BaseTestCase):
         person_3 = MvPersonFactory(
             id="person-3",
             group=original_group,
-            age=45,
+            date_of_birth=date_of_birth_for_age(45),
             first_name="Alice",
             last_name="Johnson",
             application_number=["APP003"],
@@ -420,8 +424,16 @@ class MvGroupSplitMethodsTest(BaseTestCase):
     def test_split_group_flags_moved_persons_as_edited_in_app(self):
         original_group = MvGroupFactory(id="original-group")
 
-        moving_person = MvPersonFactory(id="person-1", group=original_group, age=25)
-        staying_person = MvPersonFactory(id="person-2", group=original_group, age=30)
+        moving_person = MvPersonFactory(
+            id="person-1",
+            group=original_group,
+            date_of_birth=date_of_birth_for_age(25),
+        )
+        staying_person = MvPersonFactory(
+            id="person-2",
+            group=original_group,
+            date_of_birth=date_of_birth_for_age(30),
+        )
 
         MvPerson.objects.filter(id__in=["person-1", "person-2"]).update(
             edited_in_app=False

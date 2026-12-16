@@ -8,7 +8,12 @@ from django.db.models.functions import Concat
 from accounts.models import User
 from ontology.mixins import LocalAuthorityPermissionsManagerMixin
 from ontology.models import DevCheckV2
-from ontology.utils import LinkedRecordData, build_full_name
+from ontology.utils import (
+    LinkedRecordData,
+    build_full_name,
+    calculate_age,
+    derived_property,
+)
 
 
 class MvPersonQuerySet(models.QuerySet):
@@ -85,7 +90,6 @@ class MvPerson(models.Model):
     adverse_rematch = models.BooleanField(
         null=True, blank=True, db_column="adverse_rematch"
     )
-    age = models.BigIntegerField(null=True, blank=True, db_column="age")
     application_number = ArrayField(
         models.TextField(),
         null=True,
@@ -303,17 +307,15 @@ class MvPerson(models.Model):
 
         return LinkedRecordData("guests:detail-overview", self.id, display_name)
 
-    def get_or_estimate_date_of_birth(self) -> date:
-        """Estimates a person's date of birth"""
+    @derived_property("Age")
+    def age(self) -> int | None:
+        return calculate_age(self.date_of_birth)
 
+    def get_or_estimate_date_of_birth(self) -> date:
         if self.date_of_birth:
             return self.date_of_birth
 
-        today = datetime.now().date()
-        if self.age:
-            return date(today.year - self.age, today.month, 1)
-
-        return today
+        return datetime.now().date()
 
     def get_full_name(self):
         return build_full_name(self.first_name, self.last_name)
