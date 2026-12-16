@@ -34,7 +34,7 @@ from ontology.models import (
     VisaApplication,
     VisaInformationRequest,
 )
-from ontology.utils import LinkedRecordData
+from ontology.utils import DerivedProperty, LinkedRecordData, derived_properties
 from user_management.templatetags.access_request_extras import (
     render_name_label_from_group_info,
 )
@@ -439,6 +439,9 @@ class SummaryListViewBase(DetailView):
     def _get_field_and_model(self, split_field_name: list[str], model=None):
         field_name = split_field_name[0]
         potential_field = getattr(model or self.model, field_name)
+        field = (
+            potential_field if isinstance(potential_field, DerivedProperty) else None
+        )
         if hasattr(potential_field, "field"):
             field = potential_field.field
             model = field.related_model
@@ -518,18 +521,24 @@ class SummaryListViewBase(DetailView):
 
     def get_sorted_fields_from_model(self):
         exclude_fields = self.get_meta_attr("exclude_fields") or []
-        return [
-            getattr(field, "accessor_name", field.name)
-            for field in sorted(
-                filter(
-                    lambda field: (
-                        field.name not in exclude_fields and not field.is_relation
-                    ),
-                    self.model._meta.get_fields(),
-                ),
-                key=lambda f: getattr(f, "verbose_name", f.name).lower(),
+
+        model_fields = [
+            (
+                getattr(field, "verbose_name", field.name).lower(),
+                getattr(field, "accessor_name", field.name),
             )
+            for field in self.model._meta.get_fields()
+            if field.name not in exclude_fields and not field.is_relation
         ]
+
+        property_fields = [
+            (verbose_name.lower(), name)
+            for name, verbose_name in derived_properties(self.model).items()
+            if name not in exclude_fields
+        ]
+
+        all_fields = sorted(model_fields + property_fields)
+        return [field_name for _label, field_name in all_fields]
 
     def get_meta_attr(self, key):
         return getattr(getattr(self, "Meta", None), key, None)
