@@ -1,4 +1,7 @@
+from datetime import date
+
 from django.urls import reverse
+from freezegun import freeze_time
 
 from accounts.tests.base import TestSessionTokenMixin
 from ontology.tests.factories import (
@@ -207,3 +210,19 @@ class SponsorsPropertiesTestCase(
         )
 
         self.assertContains(response, "EOI host")
+
+    @freeze_time("2026-06-15")
+    def test_age_is_shown_and_derived_from_date_of_birth(self):
+        self.sponsor.date_of_birth = date(2000, 7, 1)
+        self.sponsor.save()
+        user = get_admin_user()
+        self.client.force_login(user)
+
+        response = self.client.get(
+            reverse(
+                "sponsors:detail-properties",
+                args=[self.sponsor.pk],
+            )
+        )
+
+        self.assertSummaryListContainsRow(response, "Age", "25")

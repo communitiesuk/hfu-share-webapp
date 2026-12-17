@@ -519,11 +519,13 @@ class SponsorDetailPropertiesView(
     view_name = "properties"
     model = MvVolunteer
 
+    age = Column(verbose_name="Age")
     email = Column(verbose_name="Email address")
     passport_details = Column(verbose_name="Passport number")
     is_eoi = Column(verbose_name="EOI host")
 
     class Meta:
+        extra_fields = ["age"]
         exclude_fields = [
             "viewer_group_names",
             "archived_at",
