@@ -9,10 +9,12 @@ from downloads.constants import (
     ACCOMMODATION_FIELDS,
     DOWNLOAD_ALL_COLUMN_ORDERING,
     DOWNLOAD_UAMS_COLUMN_ORDERING,
+    EXPORT_EXTRA_COLUMNS,
     REMATCHED_HOST_FIELDS,
     SPONSOR_FIELDS,
 )
 from downloads.forms import DownloadType
+from webapp.utils import get_field_or_none
 
 CONTROL_CHARACTERS = (
     "=",
@@ -55,6 +57,12 @@ def build_csv_header(
             # `created_at` field adds an extra column for timezone
             field_names.append("created_at_tz")
 
+    for extra_field, follows in EXPORT_EXTRA_COLUMNS.get(export_model, {}).items():
+        if follows in field_names:
+            field_names.insert(field_names.index(follows) + 1, extra_field)
+        else:
+            field_names.append(extra_field)
+
     column_order = None
     match download_type:
         case DownloadType.ALL:
@@ -74,7 +82,7 @@ def build_csv_header(
 
 @escape_leading_control_characters_in_row
 def build_csv_row(
-    model_object: Type[models.Model],
+    model_object: models.Model,
     field_names: list[str],
     redacted_fields: set[str] | None,
 ) -> list[str]:
@@ -84,7 +92,7 @@ def build_csv_row(
             # Skip timezone column will be set by `created_at`
             continue
 
-        model_field = model_object._meta.get_field(field)
+        model_field = get_field_or_none(model_object, field)
 
         if redacted_fields and field in redacted_fields:
             row.append("")

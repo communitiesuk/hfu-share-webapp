@@ -525,7 +525,6 @@ def create_export_tool_object(
         person_id=person.id,
         person_full_name=f"{person.first_name} {person.last_name}",
         person_date_of_birth=person.date_of_birth,
-        person_age=person.age,
         person_gender=person.gender,
         person_email=person.email,
         person_phone=person.phone,
@@ -534,6 +533,7 @@ def create_export_tool_object(
         person_application_number=person.application_number,
         sponsor_id=sponsor.id,
         sponsor_full_name=sponsor.full_name,
+        sponsor_date_of_birth=sponsor.date_of_birth,
         accommodation_id=accommodation.id,
         accommodation_full_address=accommodation.full_address,
         group_id=accommodation_request.group.pk
