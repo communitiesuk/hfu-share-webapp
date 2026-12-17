@@ -446,3 +446,15 @@ class MvGroupSplitMethodsTest(BaseTestCase):
 
         self.assertTrue(moving_person.edited_in_app)
         self.assertFalse(staying_person.edited_in_app)
+
+    def test_min_and_max_age_follow_guests_without_refresh_data(self):
+        group = MvGroupFactory(id="growing-group")
+        MvPersonFactory(group=group, date_of_birth=date_of_birth_for_age(30))
+
+        self.assertEqual(group.min_age, 30)
+        self.assertEqual(group.max_age, 30)
+
+        MvPersonFactory(group=group, date_of_birth=date_of_birth_for_age(8))
+
+        self.assertEqual(group.min_age, 8)
+        self.assertEqual(group.max_age, 30)
