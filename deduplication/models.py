@@ -20,7 +20,6 @@ from ontology.models import (
     MvVolunteer,
     ReassignmentRequest,
 )
-from ontology.utils import calculate_age
 from webapp.enhanced_sentry_logging import (
     db_values,
     exists_when_logging,
@@ -1459,10 +1458,6 @@ class GuestDuplicateGroup(models.Model):
             default=None,
         )
         principal_record_values["created_by"] = user.email
-        if principal_record_values.get("date_of_birth"):
-            principal_record_values["age"] = calculate_age(
-                principal_record_values["date_of_birth"]
-            )
         principal_record_values["can_be_contacted_by_phone"] = (
             "Yes"
             if any(guest.can_be_contacted_by_phone == "Yes" for guest in guests)

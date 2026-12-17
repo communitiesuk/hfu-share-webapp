@@ -11,6 +11,7 @@ from ontology.tests.factories import (
     MvGroupFactory,
     MvPersonFactory,
     MvUkPostcodeFactory,
+    date_of_birth_for_age,
 )
 from test_utils.base import BaseTestCase
 
@@ -117,13 +118,22 @@ class MvAccommodationRequestSplitGuestsTest(BaseTestCase):
     def test_split_guests_with_group(self):
         group = MvGroupFactory(id="original-group")
         guest1 = MvPersonFactory(
-            first_name="John", last_name="Doe", age=25, group=group
+            first_name="John",
+            last_name="Doe",
+            date_of_birth=date_of_birth_for_age(25),
+            group=group,
         )
         guest2 = MvPersonFactory(
-            first_name="Jane", last_name="Smith", age=30, group=group
+            first_name="Jane",
+            last_name="Smith",
+            date_of_birth=date_of_birth_for_age(30),
+            group=group,
         )
         guest3 = MvPersonFactory(
-            first_name="Alice", last_name="Johnson", age=35, group=group
+            first_name="Alice",
+            last_name="Johnson",
+            date_of_birth=date_of_birth_for_age(35),
+            group=group,
         )
 
         accommodation_request = MvAccommodationRequestFactory(
