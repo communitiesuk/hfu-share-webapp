@@ -79,7 +79,6 @@ from webapp.mixins import (
     InteractionWithFilesTimelineEventsMixin,
     MultiLABannerMixin,
     PageTitleMixin,
-    PaginatorClassMixin,
     PermissionsMixin,
     PIISafeRecordNameMixin,
     SectionHeadingMixin,
@@ -368,7 +367,6 @@ class AccommodationRequestsListView(
     SectionHeadingMixin,
     PermissionsMixin,
     SingleTableMixin,
-    PaginatorClassMixin,
     FilterView,
 ):
     group_type = [

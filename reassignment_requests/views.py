@@ -42,7 +42,6 @@ from webapp.layout import Link
 from webapp.mixins import (
     FilterPanelMixin,
     PageTitleMixin,
-    PaginatorClassMixin,
     PermissionsMixin,
 )
 from webapp.search import perform_search
@@ -315,7 +314,6 @@ class ReassignmentRequestsMadePageView(
     PageTitleMixin,
     PermissionsMixin,
     SingleTableMixin,
-    PaginatorClassMixin,
     FilterView,
 ):
     page_heading = "Requests to move guests to different local authorities"
@@ -357,7 +355,7 @@ class ReassignmentRequestsMadePageView(
 
 
 class ReassignmentRequestsReceivedPageView(
-    PageTitleMixin, PermissionsMixin, SingleTableMixin, PaginatorClassMixin, FilterView
+    PageTitleMixin, PermissionsMixin, SingleTableMixin, FilterView
 ):
     page_heading = "Requests to move guests to different local authorities"
     heading_labels_title = False
