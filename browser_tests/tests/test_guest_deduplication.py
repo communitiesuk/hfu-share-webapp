@@ -7,27 +7,29 @@ from .base import BrowserTest
 
 GUEST_CONFIRMED_VISA_CHECKS_REQUIRED = SeededGuest(
     id="browser-test-person-00027",
-    full_name="Ian Yates",
-    first_name="Ian",
-    last_name="Yates",
-    date_of_birth="12 June 1966",
-    email="cliffordgreen@example.org",
-    phone="01214960497",
-    passport_id="36DSA4XOW",
-    accommodation_request_title="Ian Yates and 1 other to Flat 32J Bates, SW0Y 7AR",
+    full_name="Hayley May",
+    first_name="Hayley",
+    last_name="May",
+    date_of_birth="21 October 1965",
+    email="mgill@example.com",
+    phone="+44(0)29 2018673",
+    passport_id="X1T8TV5AL",
+    accommodation_request_title="Hayley May and 1 other to Flat 32J Bates, SW0Y 7AR",
 )
 GUEST_ARRIVED_VISA_CHECKS_REQUIRED = SeededGuest(
     id="browser-test-person-00032",
-    full_name="Martyn Field",
-    first_name="Martyn",
-    last_name="Field",
-    date_of_birth="22 January 2004",
-    email="eileenstanley@example.org",
-    phone="(0306)9990909",
-    passport_id="B53RZIT9A",
-    accommodation_request_title="Martyn Field and 1 other to 79 Owen stream, N4J 5SJ",
+    full_name="Alex Richards",
+    first_name="Alex",
+    last_name="Richards",
+    date_of_birth="3 February 1962",
+    email="thomasmartyn@example.com",
+    phone="+441414960035",
+    passport_id="L0KCBLYP2",
+    accommodation_request_title=(
+        "Alex Richards and 1 other to 093 Jones turn, B5T 4WH"
+    ),
 )
-SEARCH_TERM = "yates field"
+SEARCH_TERM = "may richards"
 
 
 @pytest.fixture

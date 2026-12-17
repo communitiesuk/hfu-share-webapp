@@ -123,9 +123,14 @@ class SharePage:
         self.enter_text_into_form_field("Search", text)
         self.click_button("Apply filters")
 
-    def click_link(self, link_text: str, element: Optional[Locator] = None):
+    def click_link(
+        self,
+        link_text: str,
+        element: Optional[Locator] = None,
+        exact: bool = False,
+    ):
         (self.main_page if element is None else element).get_by_role(
-            "link", name=link_text
+            "link", name=link_text, exact=exact
         ).click()
 
     def click_navigation_link(self, link_text: str):

@@ -90,11 +90,10 @@ def seed_duplicate_sponsors_from_existing():
                 else None
             ]
 
-            # Date of birth and age tend to either be the same or missing between dupes
+            # Date of birth tends to either be the same or missing between dupes
             duplicate_sponsor.date_of_birth = random.choice(
                 [sponsor.date_of_birth, None]
             )
-            duplicate_sponsor.age = random.choice([sponsor.age, None])
 
             # All other dates tend to be completely different between dupes
             duplicate_sponsor.requested_checks_latest_date = fake.date_time_between(
@@ -170,9 +169,8 @@ def seed_duplicate_guests_from_existing():
                 else None
             ]
 
-            # Date of birth and age tend to either be the same or missing between dupes
+            # Date of birth tends to either be the same or missing between dupes
             duplicate_guest.date_of_birth = random.choice([guest.date_of_birth, None])
-            duplicate_guest.age = random.choice([guest.age, None])
 
             # Visa statuses can differ between duped guests
             duplicate_guest.visa_status = random.choice(guest_visa_status_options)
