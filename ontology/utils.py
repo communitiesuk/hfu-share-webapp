@@ -32,3 +32,15 @@ def calculate_age(dob: date | None) -> int | None:
 
     today = date.today()
     return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+
+
+def calculate_min_age(people) -> int | None:
+    return min(
+        (person.age for person in people if person.age is not None), default=None
+    )
+
+
+def calculate_max_age(people) -> int | None:
+    return max(
+        (person.age for person in people if person.age is not None), default=None
+    )

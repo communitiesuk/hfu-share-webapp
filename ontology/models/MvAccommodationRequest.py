@@ -26,7 +26,11 @@ from ontology.models.MvPerson import MvPerson, get_person_age_sort_key
 from ontology.models.MvVolunteer import MvVolunteer
 from ontology.models.SponsorshipCertificationForm import SponsorshipCertificationForm
 from ontology.models.VisaApplication import VisaApplication
-from ontology.utils import LinkedRecordData
+from ontology.utils import (
+    LinkedRecordData,
+    calculate_max_age,
+    calculate_min_age,
+)
 from webapp.enhanced_sentry_logging import (
     log_event,
     record_count_metric,
@@ -453,7 +457,6 @@ class MvAccommodationRequest(models.Model):
     match_id = models.TextField(
         null=True, blank=True, db_column="match_id", verbose_name="Match ID"
     )
-    max_age = models.IntegerField(null=True, blank=True, db_column="max_age")
     merged_accommodation_request = models.ForeignKey(
         "ontology.MvAccommodationRequest",
         on_delete=models.CASCADE,
@@ -462,7 +465,6 @@ class MvAccommodationRequest(models.Model):
         blank=True,
         db_column="merged_accommodation_request",
     )
-    min_age = models.IntegerField(null=True, blank=True, db_column="min_age")
     notional_data = models.BooleanField(
         null=True, blank=True, db_column="notional_data"
     )
@@ -1373,14 +1375,17 @@ class MvAccommodationRequest(models.Model):
         self.last_modified_by = author.get_full_name()
         self.save()
 
-    def contains_minors(self) -> bool:
-        if self.min_age:
-            return self.min_age < 18
+    @property
+    def min_age(self) -> int | None:
+        return calculate_min_age(self.get_people())
 
-        people = self.get_people()
-        return any(
-            (person.age if person.age is not None else 18) < 18 for person in people
-        )
+    @property
+    def max_age(self) -> int | None:
+        return calculate_max_age(self.get_people())
+
+    def contains_minors(self) -> bool:
+        min_age = self.min_age
+        return min_age is not None and min_age < 18
 
     @property
     def is_empty_group(self) -> bool:
