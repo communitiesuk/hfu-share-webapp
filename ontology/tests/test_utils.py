@@ -2,7 +2,12 @@ from datetime import date
 
 from freezegun import freeze_time
 
-from ontology.utils import build_full_name, calculate_age
+from ontology.utils import (
+    build_full_name,
+    calculate_age,
+    derived_properties,
+    derived_property,
+)
 from test_utils.base import BaseSimpleTestCase
 
 
@@ -45,3 +50,34 @@ class TestCalculateAge(BaseSimpleTestCase):
 
     def test_counts_leap_day_birthday_from_the_day_before(self):
         assert calculate_age(date(2000, 2, 29)) == 26
+
+
+class TestDerivedProperties(BaseSimpleTestCase):
+    class Record:
+        @derived_property("Age")
+        def age(self):
+            return 41
+
+        @property
+        def nickname(self):
+            return "Plain"
+
+    class ChildRecord(Record):
+        @derived_property("Min age")
+        def min_age(self):
+            return 7
+
+    def test_marked_property_still_computes_its_value(self):
+        assert self.Record().age == 41
+
+    def test_finds_marked_properties_with_their_labels(self):
+        assert derived_properties(self.Record) == {"age": "Age"}
+
+    def test_finds_marked_properties_from_parent_classes(self):
+        assert derived_properties(self.ChildRecord) == {
+            "age": "Age",
+            "min_age": "Min age",
+        }
+
+    def test_ignores_plain_properties(self):
+        assert "nickname" not in derived_properties(self.Record)
