@@ -196,9 +196,6 @@ DOWNLOAD_GUESTS_COLUMN_ORDERING = [
     "visa_decision_date",
     "visa_status",
     "wheelchair_required",
-    "edited_in_app",
-    "archived_at",
-    "is_archived",
 ]
 
 DOWNLOAD_SPONSORS_COLUMN_ORDERING = [
@@ -250,9 +247,6 @@ DOWNLOAD_SPONSORS_COLUMN_ORDERING = [
     "application_unique_application_number",
     "unsubscribed",
     "viewer_group_names",
-    "edited_in_app",
-    "archived_at",
-    "is_archived",
 ]
 
 SPONSOR_FIELDS = [
