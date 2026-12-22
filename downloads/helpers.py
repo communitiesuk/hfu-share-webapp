@@ -8,6 +8,8 @@ from django.db import models
 from downloads.constants import (
     ACCOMMODATION_FIELDS,
     DOWNLOAD_ALL_COLUMN_ORDERING,
+    DOWNLOAD_GUESTS_COLUMN_ORDERING,
+    DOWNLOAD_SPONSORS_COLUMN_ORDERING,
     DOWNLOAD_UAMS_COLUMN_ORDERING,
     REMATCHED_HOST_FIELDS,
     SPONSOR_FIELDS,
@@ -65,6 +67,10 @@ def build_csv_header(
             column_order = DOWNLOAD_ALL_COLUMN_ORDERING
         case DownloadType.UAMS:
             column_order = DOWNLOAD_UAMS_COLUMN_ORDERING
+        case DownloadType.GUESTS:
+            column_order = DOWNLOAD_GUESTS_COLUMN_ORDERING
+        case DownloadType.SPONSORS:
+            column_order = DOWNLOAD_SPONSORS_COLUMN_ORDERING
 
     if column_order is not None:
         field_names_available = set(field_names)

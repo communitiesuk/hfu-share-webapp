@@ -6,6 +6,8 @@ from freezegun import freeze_time
 from downloads.constants import (
     ACCOMMODATION_FIELDS,
     DOWNLOAD_ALL_COLUMN_ORDERING,
+    DOWNLOAD_GUESTS_COLUMN_ORDERING,
+    DOWNLOAD_SPONSORS_COLUMN_ORDERING,
     DOWNLOAD_UAMS_COLUMN_ORDERING,
     REMATCHED_HOST_FIELDS,
     SPONSOR_FIELDS,
@@ -26,6 +28,7 @@ from ontology.models import (
     MvVolunteer,
     SponsorshipCertificationForm,
 )
+from ontology.utils import derived_properties
 from test_utils.base import BaseSimpleTestCase
 
 
@@ -121,8 +124,35 @@ class TestBuildCSVHeader(BaseSimpleTestCase):
         guests = build_csv_header(MvPerson, DownloadType.GUESTS)
         sponsors = build_csv_header(MvVolunteer, DownloadType.SPONSORS)
 
-        assert "age" in guests
-        assert "age" in sponsors
+        assert guests[1:4] == ["adverse_rematch", "age", "application_number"]
+        assert sponsors[0:3] == ["adverse_hit", "age", "comments"]
+
+    def test_build_csv_header_guests(self):
+        header = build_csv_header(MvPerson, DownloadType.GUESTS)
+
+        assert header == DOWNLOAD_GUESTS_COLUMN_ORDERING
+
+    def test_build_csv_header_sponsors(self):
+        header = build_csv_header(MvVolunteer, DownloadType.SPONSORS)
+
+        assert header == DOWNLOAD_SPONSORS_COLUMN_ORDERING
+
+
+class TestDownloadColumnOrdering(BaseSimpleTestCase):
+    def _columns_available_on(self, model):
+        field_names = {field.name for field in model._meta.fields}
+
+        return field_names | set(derived_properties(model)) | {"created_at_tz"}
+
+    def test_guests_ordering_has_no_unknown_columns(self):
+        available = self._columns_available_on(MvPerson)
+
+        assert set(DOWNLOAD_GUESTS_COLUMN_ORDERING) <= available
+
+    def test_sponsors_ordering_has_no_unknown_columns(self):
+        available = self._columns_available_on(MvVolunteer)
+
+        assert set(DOWNLOAD_SPONSORS_COLUMN_ORDERING) <= available
 
 
 class TestBuildCSVRow(BaseSimpleTestCase):
