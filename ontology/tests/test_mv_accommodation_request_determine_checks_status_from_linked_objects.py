@@ -125,9 +125,8 @@ class MvAccommodationRequestDetermineChecksStatusFromLinkedObjects(BaseTestCase)
     def test_returns_checks_required_if_enhanced_dbs_required_and_no_checks_are_passed(
         self,
     ):
-        # Enhanced DBS required because AR contains minors & is UAM
+        # Enhanced DBS required because AR is UAM
         self.accommodation_request.is_uam = True
-        self.accommodation_request.min_age = 12
         self.accommodation_request.save()
 
         self.accommodation_suitable_check.check_status = (
@@ -157,9 +156,8 @@ class MvAccommodationRequestDetermineChecksStatusFromLinkedObjects(BaseTestCase)
     def test_enhanced_dbs_required_missing_but_other_checks_pass_returns_partially_complete(  # noqa: E501
         self,
     ):
-        # Enhanced DBS required because AR contains minors & is UAM
+        # Enhanced DBS required because AR is UAM
         self.accommodation_request.is_uam = True
-        self.accommodation_request.min_age = 12
         self.accommodation_request.save()
 
         self.accommodation_suitable_check.check_status = DevCheckV2.CheckStatus.PASSED
@@ -185,9 +183,8 @@ class MvAccommodationRequestDetermineChecksStatusFromLinkedObjects(BaseTestCase)
     def test_enhanced_dbs_required_and_basic_dbs_recorded_pre_may_2023_and_other_checks_pass_returns_checks_complete(  # noqa: E501
         self,
     ):
-        # Enhanced DBS required because AR contains minors & is UAM
+        # Enhanced DBS required because AR is UAM
         self.accommodation_request.is_uam = True
-        self.accommodation_request.min_age = 12
         self.accommodation_request.save()
 
         self.accommodation_suitable_check.check_status = DevCheckV2.CheckStatus.PASSED
@@ -212,9 +209,8 @@ class MvAccommodationRequestDetermineChecksStatusFromLinkedObjects(BaseTestCase)
     def test_enhanced_dbs_required_and_recorded_post_april_2023_and_other_checks_pass_returns_checks_complete(  # noqa: E501
         self,
     ):
-        # Enhanced DBS required because AR contains minors & is UAM
+        # Enhanced DBS required because AR is UAM
         self.accommodation_request.is_uam = True
-        self.accommodation_request.min_age = 12
         self.accommodation_request.save()
 
         self.accommodation_suitable_check.check_status = DevCheckV2.CheckStatus.PASSED
@@ -241,9 +237,8 @@ class MvAccommodationRequestDetermineChecksStatusFromLinkedObjects(BaseTestCase)
     def test_enhanced_dbs_required_and_only_basic_dbs_recorded_post_april_2023_returns_checks_partially_complete(  # noqa: E501
         self,
     ):
-        # Enhanced DBS required because AR contains minors & is UAM
+        # Enhanced DBS required because AR is UAM
         self.accommodation_request.is_uam = True
-        self.accommodation_request.min_age = 12
         self.accommodation_request.save()
 
         self.accommodation_suitable_check.check_status = DevCheckV2.CheckStatus.PASSED
@@ -270,9 +265,8 @@ class MvAccommodationRequestDetermineChecksStatusFromLinkedObjects(BaseTestCase)
     def test_legacy_formatting_of_enhanced_dbs_check_is_accepted(
         self,
     ):
-        # Enhanced DBS required because AR contains minors & is UAM
+        # Enhanced DBS required because AR is UAM
         self.accommodation_request.is_uam = True
-        self.accommodation_request.min_age = 12
         self.accommodation_request.save()
 
         self.accommodation_suitable_check.check_status = DevCheckV2.CheckStatus.PASSED

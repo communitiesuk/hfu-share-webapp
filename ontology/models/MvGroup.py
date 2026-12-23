@@ -6,6 +6,7 @@ from django.db import models
 from django.db.models import QuerySet
 
 from ontology.models import DevCheckV2, MvPerson
+from ontology.utils import calculate_max_age, calculate_min_age
 
 
 class MvGroup(models.Model):
@@ -109,14 +110,10 @@ class MvGroup(models.Model):
         return self._max_age(self.get_guests())
 
     def _min_age(self, guests) -> int | None:
-        return min(
-            (person.age for person in guests if person.age is not None), default=None
-        )
+        return calculate_min_age(guests)
 
     def _max_age(self, guests) -> int | None:
-        return max(
-            (person.age for person in guests if person.age is not None), default=None
-        )
+        return calculate_max_age(guests)
 
     def _primary_contact(self, guests):
         # primary contact is oldest
