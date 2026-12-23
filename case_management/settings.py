@@ -282,6 +282,8 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = {
         ],
         "style-src": [
             SELF,
+            # django-auditlog admin object_history.html
+            "'sha256-/VQxijKy1wdfWpWh+FZDWqUYEjL15jz3jeTJ0qeZw0Q='",
         ],
         "manifest-src": [SELF],
         "connect-src": [
