@@ -10,7 +10,12 @@ from ontology.mixins import LocalAuthorityPermissionsManagerMixin
 from ontology.models import CheckType, DevCheckV2
 from ontology.models.DevCheckV2 import validate_safeguarding_status
 from ontology.models.MvPerson import MvPerson
-from ontology.utils import LinkedRecordData, build_full_name
+from ontology.utils import (
+    LinkedRecordData,
+    build_full_name,
+    calculate_age,
+    derived_property,
+)
 
 
 def generate_id():
@@ -44,7 +49,6 @@ class MvVolunteer(models.Model):
         ORG = ("Org",)
 
     adverse_hit = models.BooleanField(null=True, blank=True, db_column="adverse_hit")
-    age = models.IntegerField(null=True, blank=True, db_column="age")
     comments = models.TextField(null=True, blank=True, db_column="comments")
     created_date = models.DateTimeField(null=True, blank=True, db_column="created_date")
     date_of_birth = models.DateField(null=True, blank=True, db_column="date_of_birth")
@@ -190,6 +194,10 @@ class MvVolunteer(models.Model):
     )
     archived_at = models.DateTimeField(null=True, blank=True)
     is_archived = models.BooleanField(null=False, default=False)
+
+    @derived_property("Age")
+    def age(self) -> int | None:
+        return calculate_age(self.date_of_birth)
 
     def build_full_name(self):
         return build_full_name(self.first_name, self.last_name, None)

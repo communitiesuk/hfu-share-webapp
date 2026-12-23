@@ -246,11 +246,6 @@ class SponsorDuplicateGroup(models.Model):
         )
         principal_record_values["sponsor_type"] = MvVolunteer.SponsorType.INDIVIDUAL
 
-        if principal_record_values.get("date_of_birth"):
-            principal_record_values["age"] = calculate_age(
-                principal_record_values["date_of_birth"]
-            )
-
         new_principal = MvVolunteer.objects.create(
             **principal_record_values,
         )

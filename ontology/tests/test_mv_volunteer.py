@@ -1,3 +1,7 @@
+from datetime import date
+
+from freezegun import freeze_time
+
 from ontology.models import MvVolunteer
 from ontology.tests.factories import MvVolunteerFactory
 from test_utils.base import BaseTestCase
@@ -36,3 +40,14 @@ class MvVolunteerTestCase(BaseTestCase):
 
         self.assertFalse(sponsor.is_archived)
         self.assertIsNone(sponsor.archived_at)
+
+    @freeze_time("2026-06-15")
+    def test_age_is_derived_from_date_of_birth(self):
+        sponsor = MvVolunteerFactory(date_of_birth=date(2000, 7, 1))
+
+        self.assertEqual(sponsor.age, 25)
+
+    def test_age_is_none_when_date_of_birth_is_missing(self):
+        sponsor = MvVolunteerFactory(date_of_birth=None)
+
+        self.assertIsNone(sponsor.age)
