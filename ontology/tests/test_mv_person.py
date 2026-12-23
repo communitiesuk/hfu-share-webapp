@@ -1,5 +1,7 @@
 from datetime import date
 
+from freezegun import freeze_time
+
 from ontology.tests.base import LocalAuthorityBaseTestCaseMixin
 from ontology.tests.factories import (
     MvAccommodationRequestFactory,
@@ -151,7 +153,6 @@ class MvPersonTest(LocalAuthorityBaseTestCaseMixin):
             first_name="Alison",
             last_name="Jones",
             date_of_birth=date(1990, 1, 1),
-            age=35,
             group=None,
             accommodation_request=ar,
         )
@@ -172,7 +173,6 @@ class MvPersonTest(LocalAuthorityBaseTestCaseMixin):
             first_name="Bob",
             last_name="Smith",
             date_of_birth=date(1980, 1, 1),
-            age=45,
             group=group,
             accommodation_request=None,
         )
@@ -191,7 +191,6 @@ class MvPersonTest(LocalAuthorityBaseTestCaseMixin):
             first_name="Chidi",
             last_name="Okafor",
             date_of_birth=date(1975, 1, 1),
-            age=50,
             group=group,
             accommodation_request=ar,
         )
@@ -206,3 +205,14 @@ class MvPersonTest(LocalAuthorityBaseTestCaseMixin):
         self.assertEqual(1, group.number_of_people_in_group)
         self.assertEqual("Chidi", ar.primary_contact_first_name)
         self.assertEqual("Okafor", ar.primary_contact_last_name)
+
+    @freeze_time("2026-06-15")
+    def test_age_is_derived_from_date_of_birth(self):
+        person = MvPersonFactory(date_of_birth=date(2000, 7, 1))
+
+        self.assertEqual(person.age, 25)
+
+    def test_age_is_none_when_date_of_birth_is_missing(self):
+        person = MvPersonFactory(date_of_birth=None)
+
+        self.assertIsNone(person.age)
