@@ -318,15 +318,15 @@ wheels = [
 
 [[package]]
 name = "django-auditlog"
-version = "3.3.0"
+version = "3.4.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
     { name = "python-dateutil" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/37/d8/ddd1c653ffb7ed1984596420982e32a0b163a0be316721a801a54dcbf016/django_auditlog-3.3.0.tar.gz", hash = "sha256:01331a0e7bb1a8ff7573311b486c88f3d0c431c388f5a1e4a9b6b26911dd79b8", size = 85941, upload-time = "2025-10-02T17:16:27.591Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8a/30/2060a726b147d1d15d817cf33cedcfb5c3ad3a6548f01a8c7027eb2ca4a5/django_auditlog-3.4.3.tar.gz", hash = "sha256:c1dd5c312ca5cca9612dfea200ce4ebc1e3b1fba7aad99688d9bd5c0a6badd17", size = 94446, upload-time = "2026-12-13T10:13:10.339Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f3/bc/6e1b503d1755ab09cff6480cb088def073f1303165ab59b1a09247a2e756/django_auditlog-3.3.0-py3-none-any.whl", hash = "sha256:ab0f0f556a7107ac01c8fa87137bdfbb2b6f0debf70f7753169d9a40673d2636", size = 39676, upload-time = "2025-10-02T17:15:42.922Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/4a/e37701467ec4299eac1617e07a753824af76f098620a41e819b18170bc52/django_auditlog-3.4.3-py3-none-any.whl", hash = "sha256:7cf0b778da96e40708221e0aae8a04eb490d0b8370261a007d018e97cc3e00b0", size = 52599, upload-time = "2026-12-13T10:13:08.995Z" },
 ]
 
 [[package]]
@@ -606,7 +606,7 @@ requires-dist = [
     { name = "boto3", specifier = ">=1.40.11,<2" },
     { name = "crispy-forms-gds", specifier = ">=2.0.0,<3" },
     { name = "django", specifier = ">=5.2.20,<6" },
-    { name = "django-auditlog", specifier = ">=3.3.0,<4" },
+    { name = "django-auditlog", specifier = ">=3.4.0,<4" },
     { name = "django-crispy-forms", specifier = "<=2.3" },
     { name = "django-csp", specifier = ">=4.0,<5" },
     { name = "django-debug-toolbar", specifier = ">=4.4.6,<5" },
