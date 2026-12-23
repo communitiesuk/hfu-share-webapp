@@ -195,7 +195,7 @@ class MvVolunteer(models.Model):
     archived_at = models.DateTimeField(null=True, blank=True)
     is_archived = models.BooleanField(null=False, default=False)
 
-    @derived_property("Age")
+    @derived_property
     def age(self) -> int | None:
         return calculate_age(self.date_of_birth)
 

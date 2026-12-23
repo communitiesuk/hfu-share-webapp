@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from datetime import date
-from typing import Any, Callable, TypeVar
+from typing import Any, Callable, TypeVar, overload
 
 T = TypeVar("T")
 
@@ -58,15 +58,35 @@ class DerivedProperty(property):
         fdel: Callable[[Any], None] | None = None,
         doc: str | None = None,
         *,
-        verbose_name: str = "",
+        verbose_name: str | None = None,
     ) -> None:
         super().__init__(fget, fset, fdel, doc)
-        self.verbose_name = verbose_name
+        self._verbose_name = verbose_name
+
+    def __set_name__(self, owner: type, name: str) -> None:
+        # typeshed doesn't list property.__set_name__ yet, but 3.13 has it
+        super().__set_name__(owner, name)  # type: ignore[misc]
+        # same default as Django's Field.set_attributes_from_name
+        self.verbose_name = self._verbose_name or name.replace("_", " ")
+
+
+@overload
+def derived_property(verbose_name: Callable[[Any], Any], /) -> DerivedProperty: ...
+
+
+@overload
+def derived_property(
+    verbose_name: str | None = None, /
+) -> Callable[[Callable[[Any], Any]], DerivedProperty]: ...
 
 
 def derived_property(
-    verbose_name: str,
-) -> Callable[[Callable[[Any], Any]], DerivedProperty]:
+    verbose_name: str | Callable[[Any], Any] | None = None, /
+) -> DerivedProperty | Callable[[Callable[[Any], Any]], DerivedProperty]:
+    # supports bare `@derived_property` as well as `@derived_property("Label")`
+    if callable(verbose_name):
+        return DerivedProperty(verbose_name)
+
     def wrap(fget: Callable[[Any], Any]) -> DerivedProperty:
         return DerivedProperty(fget, verbose_name=verbose_name)
 

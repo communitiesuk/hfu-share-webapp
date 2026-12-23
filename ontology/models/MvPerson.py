@@ -307,7 +307,7 @@ class MvPerson(models.Model):
 
         return LinkedRecordData("guests:detail-overview", self.id, display_name)
 
-    @derived_property("Age")
+    @derived_property
     def age(self) -> int | None:
         return calculate_age(self.date_of_birth)
 
