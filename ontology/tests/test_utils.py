@@ -54,7 +54,7 @@ class TestCalculateAge(BaseSimpleTestCase):
 
 class TestDerivedProperties(BaseSimpleTestCase):
     class Record:
-        @derived_property("Age")
+        @derived_property("Age in years")
         def age(self):
             return 41
 
@@ -63,7 +63,7 @@ class TestDerivedProperties(BaseSimpleTestCase):
             return "Plain"
 
     class ChildRecord(Record):
-        @derived_property("Min age")
+        @derived_property
         def min_age(self):
             return 7
 
@@ -71,13 +71,37 @@ class TestDerivedProperties(BaseSimpleTestCase):
         assert self.Record().age == 41
 
     def test_finds_marked_properties_with_their_labels(self):
-        assert derived_properties(self.Record) == {"age": "Age"}
+        assert derived_properties(self.Record) == {"age": "Age in years"}
 
     def test_finds_marked_properties_from_parent_classes(self):
         assert derived_properties(self.ChildRecord) == {
-            "age": "Age",
-            "min_age": "Min age",
+            "age": "Age in years",
+            "min_age": "min age",
         }
 
     def test_ignores_plain_properties(self):
         assert "nickname" not in derived_properties(self.Record)
+
+    def test_defaults_label_from_attribute_name_like_django(self):
+        class Record:
+            @derived_property
+            def date_of_birth(self):
+                return None
+
+            @derived_property()
+            def max_age(self):
+                return 99
+
+        assert derived_properties(Record) == {
+            "date_of_birth": "date of birth",
+            "max_age": "max age",
+        }
+
+    def test_default_label_uses_assigned_name_not_function_name(self):
+        def compute(self):
+            return 1
+
+        class Record:
+            total_count = derived_property(compute)
+
+        assert derived_properties(Record) == {"total_count": "total count"}

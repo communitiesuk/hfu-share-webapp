@@ -1376,11 +1376,11 @@ class MvAccommodationRequest(models.Model):
         self.last_modified_by = author.get_full_name()
         self.save()
 
-    @derived_property("Min age")
+    @derived_property
     def min_age(self) -> int | None:
         return calculate_min_age(self.get_people())
 
-    @derived_property("Max age")
+    @derived_property
     def max_age(self) -> int | None:
         return calculate_max_age(self.get_people())
 
