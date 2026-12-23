@@ -72,11 +72,11 @@ def _open_accommodation_request(
 
 
 def _navigate_to_add_safeguarding_check(
-    safeguarding_page: SafeguardingPage, guest: SeededAccommodationRequest
+    safeguarding_page: SafeguardingPage, ar: SeededAccommodationRequest
 ):
-    _open_accommodation_request(safeguarding_page, guest)
+    _open_accommodation_request(safeguarding_page, ar)
 
-    safeguarding_page.assert_has_heading(_record_heading(guest))
+    safeguarding_page.assert_has_heading(_record_heading(ar))
 
     safeguarding_page.assert_summary_list_item("Status", "Checks Required")
 
@@ -87,7 +87,7 @@ def _navigate_to_add_safeguarding_check(
 
     safeguarding_page.click_link("Add safeguarding check")
 
-    safeguarding_page.assert_has_heading(_record_heading(guest))
+    safeguarding_page.assert_has_heading(_record_heading(ar))
 
     safeguarding_page.assert_has_secondary_heading("Add safeguarding check", level=3)
 
