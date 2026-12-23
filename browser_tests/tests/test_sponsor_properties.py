@@ -1,12 +1,15 @@
+from datetime import date
+
 import pytest
 
+from ..helpers import age_today
 from ..pages import HomePage
 from .base import BrowserTest
 
 # Stable seeded sponsor no other test mutates. Locks the position and value of
-# every Overview and Properties tab property before we change how they are
-# derived (e.g. the "Age" and "Hosting duration" properties).
+# every Overview and Properties tab property.
 SPONSOR_ID = "browser-test-sponsor-00001"
+DATE_OF_BIRTH = date(1964, 5, 11)
 RECORD_HEADING = "Sponsor and host record for Josephine Smith"
 
 # Overview tab, top to bottom.
@@ -27,7 +30,7 @@ OVERVIEW_PROPERTIES = (
 # Properties tab, top to bottom (two columns, read left then right).
 PROPERTIES_TAB_PROPERTIES = (
     ("Adverse hit", "No value"),
-    ("Age", "60"),
+    ("Age", str(age_today(DATE_OF_BIRTH))),
     ("Comments", "No value"),
     ("Created date", "No value"),
     ("Date of birth", "11 May 1964"),

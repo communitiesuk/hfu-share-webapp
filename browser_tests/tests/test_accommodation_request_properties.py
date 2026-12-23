@@ -1,11 +1,16 @@
+from datetime import date
+
 import pytest
 
+from ..helpers import age_today
 from ..pages import HomePage
 from .base import BrowserTest
 
 # Stable seeded AR no other test mutates. Locks the position and value of every
-# Overview and Properties tab property before we change how they are derived.
+# Overview and Properties tab property.
 AR_ID = "browser-test-ar-00001"
+# The AR's only guest, so it is both the min and max age.
+GUEST_AGE = str(age_today(date(1983, 7, 24)))
 RECORD_HEADING = (
     "Accommodation request record for Jade Smith to Flat 95 Lee pa, N5C 7HD"
 )
@@ -66,8 +71,8 @@ PROPERTIES_TAB_PROPERTIES = (
     ("LTLA code ID", "No value"),
     ("LTLA name", "Hobbiton (Browser test LTLA)"),
     ("Match ID", "No value"),
-    ("Max age", "No value"),
-    ("Min age", "No value"),
+    ("Max age", GUEST_AGE),
+    ("Min age", GUEST_AGE),
     ("Notional data", "No value"),
     ("Number of people", "1"),
     ("Person ID", "browser-test-person-00001"),

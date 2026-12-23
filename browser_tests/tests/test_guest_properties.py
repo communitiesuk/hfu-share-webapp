@@ -1,12 +1,15 @@
+from datetime import date
+
 import pytest
 
+from ..helpers import age_today
 from ..pages import HomePage
 from .base import BrowserTest
 
 # Stable seeded guest no other test mutates. Locks the position and value of
-# every Overview and Properties tab property before we change how they are
-# derived (e.g. the "Age" property, soon to be calculated not stored).
+# every Overview and Properties tab property.
 GUEST_ID = "browser-test-person-00001"
+DATE_OF_BIRTH = date(1983, 7, 24)
 RECORD_HEADING = "Guest record for Jade Smith"
 
 # Overview tab, top to bottom.
@@ -31,7 +34,7 @@ OVERVIEW_PROPERTIES = (
 # Properties tab, top to bottom (two columns, read left then right).
 PROPERTIES_TAB_PROPERTIES = (
     ("Adverse rematch", "No value"),
-    ("Age", "41"),
+    ("Age", str(age_today(DATE_OF_BIRTH))),
     ("Can be contacted by phone", "No value"),
     ("Created at", "No value"),
     ("Created by", "No value"),
