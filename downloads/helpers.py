@@ -8,11 +8,15 @@ from django.db import models
 from downloads.constants import (
     ACCOMMODATION_FIELDS,
     DOWNLOAD_ALL_COLUMN_ORDERING,
+    DOWNLOAD_GUESTS_COLUMN_ORDERING,
+    DOWNLOAD_SPONSORS_COLUMN_ORDERING,
     DOWNLOAD_UAMS_COLUMN_ORDERING,
     REMATCHED_HOST_FIELDS,
     SPONSOR_FIELDS,
 )
 from downloads.forms import DownloadType
+from ontology.utils import derived_properties
+from webapp.utils import get_field_or_none
 
 CONTROL_CHARACTERS = (
     "=",
@@ -55,12 +59,18 @@ def build_csv_header(
             # `created_at` field adds an extra column for timezone
             field_names.append("created_at_tz")
 
+    field_names.extend(derived_properties(export_model))
+
     column_order = None
     match download_type:
         case DownloadType.ALL:
             column_order = DOWNLOAD_ALL_COLUMN_ORDERING
         case DownloadType.UAMS:
             column_order = DOWNLOAD_UAMS_COLUMN_ORDERING
+        case DownloadType.GUESTS:
+            column_order = DOWNLOAD_GUESTS_COLUMN_ORDERING
+        case DownloadType.SPONSORS:
+            column_order = DOWNLOAD_SPONSORS_COLUMN_ORDERING
 
     if column_order is not None:
         field_names_available = set(field_names)
@@ -74,7 +84,7 @@ def build_csv_header(
 
 @escape_leading_control_characters_in_row
 def build_csv_row(
-    model_object: Type[models.Model],
+    model_object: models.Model,
     field_names: list[str],
     redacted_fields: set[str] | None,
 ) -> list[str]:
@@ -84,7 +94,7 @@ def build_csv_row(
             # Skip timezone column will be set by `created_at`
             continue
 
-        model_field = model_object._meta.get_field(field)
+        model_field = get_field_or_none(model_object, field)
 
         if redacted_fields and field in redacted_fields:
             row.append("")

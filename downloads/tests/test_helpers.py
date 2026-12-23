@@ -1,9 +1,13 @@
-from datetime import datetime
+from datetime import date, datetime
 from unittest.mock import MagicMock
+
+from freezegun import freeze_time
 
 from downloads.constants import (
     ACCOMMODATION_FIELDS,
     DOWNLOAD_ALL_COLUMN_ORDERING,
+    DOWNLOAD_GUESTS_COLUMN_ORDERING,
+    DOWNLOAD_SPONSORS_COLUMN_ORDERING,
     DOWNLOAD_UAMS_COLUMN_ORDERING,
     REMATCHED_HOST_FIELDS,
     SPONSOR_FIELDS,
@@ -21,8 +25,10 @@ from ontology.models import (
     ExportToolObject,
     MvAccommodationRequest,
     MvPerson,
+    MvVolunteer,
     SponsorshipCertificationForm,
 )
+from ontology.utils import derived_properties
 from test_utils.base import BaseSimpleTestCase
 
 
@@ -114,6 +120,40 @@ class TestBuildCSVHeader(BaseSimpleTestCase):
 
         assert header == DOWNLOAD_UAMS_COLUMN_ORDERING
 
+    def test_build_csv_header_includes_property_columns(self):
+        guests = build_csv_header(MvPerson, DownloadType.GUESTS)
+        sponsors = build_csv_header(MvVolunteer, DownloadType.SPONSORS)
+
+        assert guests[1:4] == ["adverse_rematch", "age", "application_number"]
+        assert sponsors[0:3] == ["adverse_hit", "age", "comments"]
+
+    def test_build_csv_header_guests(self):
+        header = build_csv_header(MvPerson, DownloadType.GUESTS)
+
+        assert header == DOWNLOAD_GUESTS_COLUMN_ORDERING
+
+    def test_build_csv_header_sponsors(self):
+        header = build_csv_header(MvVolunteer, DownloadType.SPONSORS)
+
+        assert header == DOWNLOAD_SPONSORS_COLUMN_ORDERING
+
+
+class TestDownloadColumnOrdering(BaseSimpleTestCase):
+    def _columns_available_on(self, model):
+        field_names = {field.name for field in model._meta.fields}
+
+        return field_names | set(derived_properties(model)) | {"created_at_tz"}
+
+    def test_guests_ordering_has_no_unknown_columns(self):
+        available = self._columns_available_on(MvPerson)
+
+        assert set(DOWNLOAD_GUESTS_COLUMN_ORDERING) <= available
+
+    def test_sponsors_ordering_has_no_unknown_columns(self):
+        available = self._columns_available_on(MvVolunteer)
+
+        assert set(DOWNLOAD_SPONSORS_COLUMN_ORDERING) <= available
+
 
 class TestBuildCSVRow(BaseSimpleTestCase):
     def test_build_csv_row_basic(self):
@@ -128,6 +168,14 @@ class TestBuildCSVRow(BaseSimpleTestCase):
         row = build_csv_row(person, field_names, set())
 
         assert row == ["John", "Doe", "john.doe@example.com"]
+
+    @freeze_time("2026-06-15")
+    def test_build_csv_row_reads_a_property_column(self):
+        person = MvPerson(date_of_birth=date(2000, 7, 1))
+        sponsor = MvVolunteer(date_of_birth=None)
+
+        assert build_csv_row(person, ["age"], set()) == ["25"]
+        assert build_csv_row(sponsor, ["age"], set()) == [""]
 
     def test_build_csv_row_basic_with_none_values(self):
         person = MvPerson(
