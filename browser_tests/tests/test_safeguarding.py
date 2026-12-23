@@ -6,44 +6,42 @@ from .base import BrowserTest
 
 AR_CHECKS_REQUIRED_THREE_GUESTS = SeededAccommodationRequest(
     id="browser-test-ar-00030",
-    full_name="Helen Walker and 2 others",
-    accommodation_request_title="Helen Walker and 2 others to 6 Luke avenue,, L1 6XL",
-    address="6 Luke avenue, Hobbiton",
-    sponsor="Colin Khan (alice57@example.org)",
+    full_name="Marie Clayton and 2 others",
+    accommodation_request_title=(
+        "Marie Clayton and 2 others to 61 June mounta, CM7P 4LH"
+    ),
+    address="61 June mountain, Hobbiton",
+    sponsor="Gerald Taylor (cdavies@example.org)",
 )
 AR_CHECKS_REQUIRED_TWO_GUESTS = SeededAccommodationRequest(
     id="browser-test-ar-00005",
-    full_name="Kirsty Hawkins and 1 other",
-    accommodation_request_title=(
-        "Kirsty Hawkins and 1 other to Studio 83 Evan, TF57 2UR"
-    ),
-    address="Studio 83 Evans canyon, Hobbiton",
-    sponsor="Michael Murphy (hughesjohn@example.org)",
+    full_name="Reece Rice and 1 other",
+    accommodation_request_title="Reece Rice and 1 other to 175 Adam point, W64 5XX",
+    address="175 Adam points, Hobbiton",
+    sponsor="Frank Bradley (luke65@example.net)",
 )
-AR_REJECTED_OUTBOUND_REASSIGNMENT = SeededAccommodationRequest(
-    id="browser-test-ar-00039",
-    full_name="Howard Johnson and 2 others",
+AR_PASSED_ACCOMMODATION_EXISTS_CHECK = SeededAccommodationRequest(
+    id="browser-test-ar-00023",
+    full_name="Christian Ross and 1 other",
     accommodation_request_title=(
-        "Howard Johnson and 2 others to 8 Fowler trail, PO4X 3EQ"
+        "Christian Ross and 1 other to Studio 2 Mason, B2U 2WA"
     ),
-    address="8 Fowler trail, Hobbiton",
-    sponsor="Julian Baker (vwilliams@example.com)",
+    address="Studio 2 Mason cliffs, Hobbiton",
+    sponsor="Nicholas Kirby (deborah26@example.net)",
 )
-AR_CHECKS_PARTIALLY_COMPLETED_WITH_CASE_COMMENTS = SeededAccommodationRequest(
-    id="browser-test-ar-00011",
-    full_name="Jonathan Greenwood and 1 other",
-    accommodation_request_title=(
-        "Jonathan Greenwood and 1 other to 35 Amelia fiel, L8 1TQ"
-    ),
-    address="35 Amelia field, Hobbiton",
-    sponsor="Adrian Gardner (boylemandy@example.org)",
+AR_PASSED_ACCOMMODATION_SUITABLE_CHECK = SeededAccommodationRequest(
+    id="browser-test-ar-00003",
+    full_name="Megan Taylor and 2 others",
+    accommodation_request_title="Megan Taylor and 2 others to 2 Wood mission, M6H 2YE",
+    address="2 Wood mission, Hobbiton",
+    sponsor="Margaret Richardson (cjones@example.org)",
 )
 AR_DEDUPLICATED_GUEST_PAIR = SeededAccommodationRequest(
     id="browser-test-ar-00042",
-    full_name="Eileen Austin",
-    accommodation_request_title="Eileen Austin to 76 Helen sprin, B8 3RS",
-    address="76 Helen spring, Hobbiton",
-    sponsor="June Evans (hporter@example.org)",
+    full_name="Aimee Thompson",
+    accommodation_request_title="Aimee Thompson to 170 Ann park, , B24 0DD",
+    address="170 Ann park, Hobbiton",
+    sponsor="Callum Dunn (clarkliam@example.org)",
 )
 
 
@@ -64,10 +62,19 @@ def navigate_to_accommidation_request_page(home_page: HomePage):
     home_page.assert_has_heading("Accommodation requests")
 
 
+def _open_accommodation_request(
+    safeguarding_page: SafeguardingPage, ar: SeededAccommodationRequest
+):
+    # the list paginates and a bare search ORs its tokens, so quote for one row;
+    # quoting the guest names avoids the line break stored in some titles
+    safeguarding_page.search(f'"{ar.full_name}"')
+    safeguarding_page.click_link(ar.accommodation_request_title)
+
+
 def _navigate_to_add_safeguarding_check(
     safeguarding_page: SafeguardingPage, guest: SeededAccommodationRequest
 ):
-    safeguarding_page.click_link(guest.accommodation_request_title)
+    _open_accommodation_request(safeguarding_page, guest)
 
     safeguarding_page.assert_has_heading(_record_heading(guest))
 
@@ -401,12 +408,12 @@ class TestSafeguardingAccommodationSuitible(BrowserTest):
         )
 
     def test_edit_a_check_and_make_it_failed(self, safeguarding_page: SafeguardingPage):
-        safeguarding_page.click_link(
-            AR_REJECTED_OUTBOUND_REASSIGNMENT.accommodation_request_title
+        _open_accommodation_request(
+            safeguarding_page, AR_PASSED_ACCOMMODATION_EXISTS_CHECK
         )
 
         safeguarding_page.assert_has_heading(
-            _record_heading(AR_REJECTED_OUTBOUND_REASSIGNMENT)
+            _record_heading(AR_PASSED_ACCOMMODATION_EXISTS_CHECK)
         )
 
         safeguarding_page.assert_summary_list_item(
@@ -418,9 +425,9 @@ class TestSafeguardingAccommodationSuitible(BrowserTest):
 
         safeguarding_page.assert_safeguarding_check_completion_check(
             accommodation_exists_check=(
-                AR_REJECTED_OUTBOUND_REASSIGNMENT.address,
+                AR_PASSED_ACCOMMODATION_EXISTS_CHECK.address,
                 _edit_check_heading(
-                    "Accommodation exists", AR_REJECTED_OUTBOUND_REASSIGNMENT
+                    "Accommodation exists", AR_PASSED_ACCOMMODATION_EXISTS_CHECK
                 ),
                 "Checks complete: Passed",
             ),
@@ -428,12 +435,12 @@ class TestSafeguardingAccommodationSuitible(BrowserTest):
 
         safeguarding_page.click_link(
             _edit_check_heading(
-                "Accommodation exists", AR_REJECTED_OUTBOUND_REASSIGNMENT
+                "Accommodation exists", AR_PASSED_ACCOMMODATION_EXISTS_CHECK
             )
         )
 
         safeguarding_page.assert_has_heading(
-            _record_heading(AR_REJECTED_OUTBOUND_REASSIGNMENT)
+            _record_heading(AR_PASSED_ACCOMMODATION_EXISTS_CHECK)
         )
 
         safeguarding_page.assert_has_secondary_heading(
@@ -442,7 +449,7 @@ class TestSafeguardingAccommodationSuitible(BrowserTest):
 
         safeguarding_page.assert_safeguarding_check_completion_check(
             accommodation_exists_check=(
-                AR_REJECTED_OUTBOUND_REASSIGNMENT.address,
+                AR_PASSED_ACCOMMODATION_EXISTS_CHECK.address,
                 "Checks complete: Passed",
             ),
         )
@@ -471,15 +478,15 @@ class TestSafeguardingAccommodationSuitible(BrowserTest):
             "Your changes have been saved", success_banner=True
         )
         safeguarding_page.assert_has_heading(
-            _record_heading(AR_REJECTED_OUTBOUND_REASSIGNMENT)
+            _record_heading(AR_PASSED_ACCOMMODATION_EXISTS_CHECK)
         )
         safeguarding_page.assert_has_secondary_heading("Safeguarding checks")
 
         safeguarding_page.assert_safeguarding_check_completion_check(
             accommodation_exists_check=(
-                AR_REJECTED_OUTBOUND_REASSIGNMENT.address,
+                AR_PASSED_ACCOMMODATION_EXISTS_CHECK.address,
                 _edit_check_heading(
-                    "Accommodation exists", AR_REJECTED_OUTBOUND_REASSIGNMENT
+                    "Accommodation exists", AR_PASSED_ACCOMMODATION_EXISTS_CHECK
                 ),
                 "This is not a residential address",
                 "I think it may be next door",
@@ -493,12 +500,12 @@ class TestSafeguardingAccommodationSuitible(BrowserTest):
         safeguarding_page.assert_summary_list_item("Status", "Some Checks Failed")
 
     def test_try_adding_existing_check(self, safeguarding_page: SafeguardingPage):
-        safeguarding_page.click_link(
-            AR_CHECKS_PARTIALLY_COMPLETED_WITH_CASE_COMMENTS.accommodation_request_title
+        _open_accommodation_request(
+            safeguarding_page, AR_PASSED_ACCOMMODATION_SUITABLE_CHECK
         )
 
         safeguarding_page.assert_has_heading(
-            _record_heading(AR_CHECKS_PARTIALLY_COMPLETED_WITH_CASE_COMMENTS)
+            _record_heading(AR_PASSED_ACCOMMODATION_SUITABLE_CHECK)
         )
 
         safeguarding_page.assert_summary_list_item(
@@ -510,10 +517,10 @@ class TestSafeguardingAccommodationSuitible(BrowserTest):
 
         safeguarding_page.assert_safeguarding_check_completion_check(
             accommodation_suitable_check=(
-                AR_CHECKS_PARTIALLY_COMPLETED_WITH_CASE_COMMENTS.address,
+                AR_PASSED_ACCOMMODATION_SUITABLE_CHECK.address,
                 _edit_check_heading(
                     "Accommodation suitable",
-                    AR_CHECKS_PARTIALLY_COMPLETED_WITH_CASE_COMMENTS,
+                    AR_PASSED_ACCOMMODATION_SUITABLE_CHECK,
                 ),
                 "Checks complete: Passed",
             ),
@@ -522,7 +529,7 @@ class TestSafeguardingAccommodationSuitible(BrowserTest):
         safeguarding_page.click_link("Add safeguarding check")
 
         safeguarding_page.assert_has_heading(
-            _record_heading(AR_CHECKS_PARTIALLY_COMPLETED_WITH_CASE_COMMENTS)
+            _record_heading(AR_PASSED_ACCOMMODATION_SUITABLE_CHECK)
         )
 
         safeguarding_page.assert_has_secondary_heading(
@@ -535,7 +542,7 @@ class TestSafeguardingAccommodationSuitible(BrowserTest):
 
         safeguarding_page.assert_safeguarding_check_completion_check(
             accommodation_suitable_check=(
-                AR_CHECKS_PARTIALLY_COMPLETED_WITH_CASE_COMMENTS.address,
+                AR_PASSED_ACCOMMODATION_SUITABLE_CHECK.address,
                 "Checks complete: Passed",
             ),
         )
@@ -554,13 +561,13 @@ class TestSafeguardingAccommodationSuitible(BrowserTest):
         safeguarding_page.select_option_for_field("Status", "Passed")
 
         safeguarding_page.select_option_for_field(
-            "Accommodation", AR_CHECKS_PARTIALLY_COMPLETED_WITH_CASE_COMMENTS.address
+            "Accommodation", AR_PASSED_ACCOMMODATION_SUITABLE_CHECK.address
         )
 
         safeguarding_page.save_and_add_button.click()
 
         safeguarding_page.assert_has_heading(
-            _record_heading(AR_CHECKS_PARTIALLY_COMPLETED_WITH_CASE_COMMENTS)
+            _record_heading(AR_PASSED_ACCOMMODATION_SUITABLE_CHECK)
         )
 
         safeguarding_page.assert_has_secondary_heading(
@@ -574,7 +581,7 @@ class TestSafeguardingAccommodationSuitible(BrowserTest):
         safeguarding_page.cancel_link.click()
 
         safeguarding_page.assert_has_heading(
-            _record_heading(AR_CHECKS_PARTIALLY_COMPLETED_WITH_CASE_COMMENTS)
+            _record_heading(AR_PASSED_ACCOMMODATION_SUITABLE_CHECK)
         )
         safeguarding_page.assert_has_secondary_heading("Safeguarding checks")
 

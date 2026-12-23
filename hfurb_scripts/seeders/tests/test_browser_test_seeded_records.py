@@ -7,11 +7,11 @@ from browser_tests.tests.test_guest_deduplication import (
     GUEST_CONFIRMED_VISA_CHECKS_REQUIRED,
 )
 from browser_tests.tests.test_safeguarding import (
-    AR_CHECKS_PARTIALLY_COMPLETED_WITH_CASE_COMMENTS,
     AR_CHECKS_REQUIRED_THREE_GUESTS,
     AR_CHECKS_REQUIRED_TWO_GUESTS,
     AR_DEDUPLICATED_GUEST_PAIR,
-    AR_REJECTED_OUTBOUND_REASSIGNMENT,
+    AR_PASSED_ACCOMMODATION_EXISTS_CHECK,
+    AR_PASSED_ACCOMMODATION_SUITABLE_CHECK,
 )
 from browser_tests.tests.test_uam_checks import UAM_WAITING_FOR_LA_CHECKS
 from hfurb_scripts.seeders.stages.seed_browser_test_la import seed_browser_test_la
@@ -67,8 +67,8 @@ class BrowserTestSeededRecordsTestCase(BaseScriptTestCase):
         for expected in (
             AR_CHECKS_REQUIRED_THREE_GUESTS,
             AR_CHECKS_REQUIRED_TWO_GUESTS,
-            AR_REJECTED_OUTBOUND_REASSIGNMENT,
-            AR_CHECKS_PARTIALLY_COMPLETED_WITH_CASE_COMMENTS,
+            AR_PASSED_ACCOMMODATION_EXISTS_CHECK,
+            AR_PASSED_ACCOMMODATION_SUITABLE_CHECK,
             AR_DEDUPLICATED_GUEST_PAIR,
         ):
             with self.subTest(expected.full_name):
