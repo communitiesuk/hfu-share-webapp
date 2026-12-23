@@ -1,5 +1,8 @@
+from datetime import date
+
 from django.utils import timezone
 from django_tables2 import Column
+from freezegun import freeze_time
 
 from accounts.models import User
 from accounts.models.GroupProxy import GroupProxy
@@ -189,6 +192,14 @@ class MvPersonTwoColumnSummaryListView(TwoColumnSummaryListView):  # pylint: dis
     class Meta:
         left_fields = ["first_name"]
         right_fields = ["last_name"]
+
+
+class MvPersonSummaryListViewWithPropertyInMetaFields(SummaryListView):  # pylint: disable=view-missing-access-control
+    template = "test.html"
+    model = MvPerson
+
+    class Meta:
+        fields = ["first_name", "age"]
 
 
 class SafeguardingReferralSummaryListViewWithMeta(SummaryListView):  # pylint: disable=view-missing-access-control
@@ -647,3 +658,21 @@ class OntologyModelSummaryListViewTestCase(BaseTestCase):
             right_dict.get("Comments"),
             self.reassignment_request.comments,
         )
+
+    @freeze_time("2026-06-15")
+    def test_person_summary_list_view_includes_marked_properties(self):
+        view = MvPersonSummaryListViewWithoutMeta()
+        view.object = MvPersonFactory(date_of_birth=date(2000, 7, 1))
+        context = view.get_context_data()
+
+        fields = view.get_sorted_fields_from_model()
+        self.assertEqual("age", fields[fields.index("adverse_rematch") + 1])
+        self.assertEqual(25, dict(context["fields"])["Age"])
+
+    @freeze_time("2026-06-15")
+    def test_person_summary_list_view_with_property_in_meta_fields(self):
+        view = MvPersonSummaryListViewWithPropertyInMetaFields()
+        view.object = MvPersonFactory(first_name="Jane", date_of_birth=date(2000, 7, 1))
+        context = view.get_context_data()
+
+        self.assertEqual([("First name", "Jane"), ("Age", 25)], context["fields"])
