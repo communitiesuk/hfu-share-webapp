@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.38.1](https://github.com/communitiesuk/hfu-share-webapp/compare/2.38.0...2.38.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* update alpine to 3.25 to vix various findings from wiz ([#420](https://github.com/communitiesuk/hfu-share-webapp/issues/420)) ([f10ccfd](https://github.com/communitiesuk/hfu-share-webapp/commit/f10ccfd490d668072063f8f8106b5fc5c27c202a))
+
 ## [2.38.0](https://github.com/communitiesuk/hfu-share-webapp/compare/2.37.0...2.38.0) (2026-12-16)
 
 
